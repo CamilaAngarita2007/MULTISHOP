@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Abrir mi tienda - MULTISHOP</title>
+    <link rel="icon" type="image/png" href="../Assets/img/LOGO.png">
+    <link rel="preload" href="../Assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../Assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../Assets/css/tokens.css">
+    <link rel="stylesheet" href="../Assets/css/base.css">
+    <link rel="stylesheet" href="../Assets/css/components.css">
+    <link rel="stylesheet" href="../Assets/css/layout.css">
+    <link rel="stylesheet" href="../Assets/css/pages.css">
+    <link rel="stylesheet" href="../Assets/css/pages-catalogo.css">
+    <link rel="stylesheet" href="../Assets/css/pages-cuenta.css">
+    <link rel="stylesheet" href="../Assets/css/pages-paneles.css">
+    <link rel="stylesheet" href="../Assets/css/multishop.css">
+    <script>
+        // Verifica que este en modo oscuro
+        try { var t = localStorage.getItem('ms-tema'); if (t === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); } } catch (e) { }
+    </script>
+</head>
+<body>
+<header id="barraNav"></header>
+
+<main id="contenido" class="ms-main" tabindex="-1">
+    <div class="container">
+        <div class="ms-estrecha media pt-4" id="cajaSolicitud">
+            <form id="formSolicitud" class="ms-card ms-formulario" enctype="multipart/form-data">
+                <span class="ms-auth-icono"><i class="bi bi-shop"></i></span>
+                <h1>Abre tu tienda en MultiShop</h1>
+                <p class="lead-sub">Un administrador revisa tu solicitud. Cuando la apruebe, tu cuenta pasa a ser de vendedor y tu tienda queda lista para publicar productos.</p>
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-7"><label class="form-label" for="nombreTienda">Nombre de la tienda</label><input class="form-control" id="nombreTienda" name="nombreTienda" maxlength="150" required></div>
+                    <div class="col-sm-5"><label class="form-label" for="idCategoria">Categoría</label><select class="form-select" id="idCategoria" name="idCategoria" required></select></div>
+                </div>
+                <h2 class="h4">Documentos</h2>
+                <p class="text-muted">Opcionales. Imagen o PDF de hasta 5 MB. Solo los ve el administrador.</p>
+                <div class="ms-doc-grid">
+                    <div><label class="form-label" for="doc1">Certificado de matrícula mercantil</label><input type="file" class="form-control" id="doc1" name="CertificadoMatriculaMercantil" accept="image/*,application/pdf"></div>
+                    <div><label class="form-label" for="doc2">Certificado de establecimiento</label><input type="file" class="form-control" id="doc2" name="CertificadoEstablecimiento" accept="image/*,application/pdf"></div>
+                    <div><label class="form-label" for="doc3">NIT</label><input type="file" class="form-control" id="doc3" name="NIT" accept="image/*,application/pdf"></div>
+                    <div><label class="form-label" for="doc4">Resolución de facturación</label><input type="file" class="form-control" id="doc4" name="ResolucionAutorizacionFacturacion" accept="image/*,application/pdf"></div>
+                    <div><label class="form-label" for="doc5">RIT</label><input type="file" class="form-control" id="doc5" name="RIT" accept="image/*,application/pdf"></div>
+                    <div><label class="form-label" for="doc6">Uso del suelo</label><input type="file" class="form-control" id="doc6" name="UsoDelSuelo" accept="image/*,application/pdf"></div>
+                </div>
+                <button class="btn btn-ms-primary btn-lg btn-block mt-4" type="submit">Enviar solicitud</button>
+                <p id="mensajeSolicitud" class="ms-mensaje" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer id="piePagina"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../Controlador/comun.js"></script>
+<script src="../Controlador/solicitarTienda.js"></script>
+</body>
+</html>

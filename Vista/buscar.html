@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Buscar productos - MULTISHOP</title>
+    <link rel="icon" type="image/png" href="../Assets/img/LOGO.png">
+    <link rel="preload" href="../Assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../Assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../Assets/css/tokens.css">
+    <link rel="stylesheet" href="../Assets/css/base.css">
+    <link rel="stylesheet" href="../Assets/css/components.css">
+    <link rel="stylesheet" href="../Assets/css/layout.css">
+    <link rel="stylesheet" href="../Assets/css/pages.css">
+    <link rel="stylesheet" href="../Assets/css/pages-catalogo.css">
+    <link rel="stylesheet" href="../Assets/css/pages-cuenta.css">
+    <link rel="stylesheet" href="../Assets/css/pages-paneles.css">
+    <link rel="stylesheet" href="../Assets/css/multishop.css">
+    <script>
+        // Tema guardado antes de dibujar (sin parpadeo).
+        try { var t = localStorage.getItem('ms-tema'); if (t === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); } } catch (e) { }
+    </script>
+</head>
+<body>
+<header id="barraNav"></header>
+
+<main id="contenido" class="ms-main" tabindex="-1">
+    <div class="container">
+        <div class="ms-page-head"><div><h1 id="tituloBusqueda">Buscar productos</h1><p id="conteo" aria-live="polite"></p></div></div>
+        <form class="fp" id="formFiltros" role="search" aria-label="Buscar y filtrar productos">
+            <div class="fp-fila">
+                <div class="fp-campo crece">
+                    <label for="fq">Buscar</label>
+                    <div class="fp-buscar"><i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" name="q" id="fq" class="form-control" placeholder="Nombre o descripción" maxlength="60"></div>
+                </div>
+                <div class="fp-campo cat"><label for="fcat">Categoría</label>
+                    <select name="categoria" id="fcat" class="form-select"><option value="">Todas</option></select></div>
+                <div class="fp-campo precio"><label for="fmin">Precio desde</label>
+                    <input type="number" name="min" id="fmin" class="form-control" min="0" step="1000" inputmode="numeric" placeholder="$ 0"></div>
+                <div class="fp-campo precio"><label for="fmax">Precio hasta</label>
+                    <input type="number" name="max" id="fmax" class="form-control" min="0" step="1000" inputmode="numeric" placeholder="Sin tope"></div>
+                <button type="submit" class="btn btn-ms-primary"><i class="bi bi-funnel"></i>Aplicar</button>
+            </div>
+            <div class="fp-fila">
+                <div class="fp-opciones">
+                    <label class="ms-opcion"><input type="checkbox" name="oferta" value="1"><span><i class="bi bi-tag"></i>Solo ofertas</span></label>
+                    <label class="ms-opcion"><input type="checkbox" name="disponibles" value="1"><span><i class="bi bi-check2-circle"></i>Solo disponibles</span></label>
+                </div>
+                <div class="fp-fin">
+                    <button type="button" class="btn btn-link fp-quitar" hidden><i class="bi bi-x-circle"></i>Quitar filtros</button>
+                    <div class="fp-campo"><label for="forden">Ordenar por</label>
+                        <select name="orden" id="forden" class="form-select">
+                            <option value="novedad">Más recientes</option>
+                            <option value="precio_asc">Precio: menor a mayor</option>
+                            <option value="precio_desc">Precio: mayor a menor</option>
+                            <option value="calificacion">Mejor calificados</option>
+                            <option value="nombre">Nombre (A-Z)</option>
+                        </select></div>
+                </div>
+            </div>
+        </form>
+        <div id="resultados"></div>
+        <div id="paginador"></div>
+    </div>
+</main>
+
+<footer id="piePagina"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../Controlador/comun.js"></script>
+<script src="../Controlador/filtros.js"></script>
+<script src="../Controlador/buscar.js"></script>
+</body>
+</html>

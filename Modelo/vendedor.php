@@ -90,6 +90,7 @@ class vendedor
         $this->conexion->prepare($sql)->execute([$nombre, $idCategoria, texto($datos, 'direccion', 250) ?: null, texto($datos, 'horario', 150) ?: null,
             implode(',', $colores), implode(',', $metodos), $logo, $fondo, $imagenQr, $this->idTienda()]);
     }
+
     /* ---------- Productos ---------- */
 
     public function productos()
@@ -305,4 +306,104 @@ class vendedor
             unset($c['Apellido']);
         }
         return $lista;
+    }
+
+    /* ---------- Ventas y seguimiento ---------- */
+
+    public function ventas()
+    {
+        $consulta = $this->conexion->prepare("SELECT v.*, u.Nombre, u.Apellido, u.Telefono, f.Id_Factura, f.Tipo_Entrega, f.Direccion_Entrega, f.Nombre_Destinatario,
+                f.Telefono_Contacto, ft.Metodo_Pago, ft.Comprobante_QR, ft.Descuento, ft.Subtotal, c.Codigo AS Codigo_Cupon, f.Id_Carrito
+            FROM HistorialVentas v JOIN Usuarios u ON u.Id_Usuario = v.Id_Usuario
+            LEFT JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda
+            LEFT JOIN Facturas f ON f.Id_Factura = ft.Id_FacturaUniversal
+            LEFT JOIN Cupones c ON c.Id_cupones = ft.Id_Cupon
+            WHERE v.Id_Tienda = ? ORDER BY v.Fecha DESC");
+        $consulta->execute([$this->idTienda()]);
+        $ventas = $consulta->fetchAll();
+        $productos = $this->conexion->prepare("SELECT d.Cantidad, d.Talla_Seleccionada, d.Color_Seleccionado, p.Nombre_Producto
+            FROM DetallesCarrito d JOIN Productos p ON p.Id_Producto = d.Id_Producto WHERE d.Id_Carrito = ? AND p.Id_Tienda = ?");
+        foreach ($ventas as &$v) {
+            $v['productos'] = [];
+            if ($v['Id_Carrito']) {
+                $productos->execute([$v['Id_Carrito'], $this->idTienda()]);
+                $v['productos'] = $productos->fetchAll();
+            }
+            $abierta = !in_array($v['Estado'], [VENTA_FINALIZADO, VENTA_CANCELADA], true);
+            $v['siguientes'] = $abierta ? siguientesEnvio($v['Tipo_Entrega'] ?: ENTREGA_DOMICILIO_PROPIO, $v['Estado_Envio']) : [];
+            $v['puedeCancelar'] = $abierta;
+            unset($v['Id_Carrito']);
+        }
+        return $ventas;
+    }
+
+    private function ventaPropia($idVenta)
+    {
+        $consulta = $this->conexion->prepare("SELECT v.*, f.Tipo_Entrega, f.Id_Factura, f.Id_Carrito FROM HistorialVentas v
+            LEFT JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda LEFT JOIN Facturas f ON f.Id_Factura = ft.Id_FacturaUniversal
+            WHERE v.Id_Venta = ? AND v.Id_Tienda = ?");
+        $consulta->execute([$idVenta, $this->idTienda()]);
+        $venta = $consulta->fetch();
+        if (!$venta) throw new Exception("La venta no existe.", 404);
+        if (in_array($venta['Estado'], [VENTA_FINALIZADO, VENTA_CANCELADA], true)) {
+            throw new Exception("Esta venta ya terminó: no se puede modificar.", 409);
+        }
+        return $venta;
+    }
+
+    /* Solo el vendedor avanza la etapa del pedido; el cliente la ve en su línea de tiempo. */
+    public function cambiarEstadoEnvio($idVenta, $estado)
+    {
+        $venta = $this->ventaPropia($idVenta);
+        if (!in_array($estado, siguientesEnvio($venta['Tipo_Entrega'] ?: ENTREGA_DOMICILIO_PROPIO, $venta['Estado_Envio']), true)) {
+            throw new Exception("Ese cambio no es válido: el seguimiento solo avanza a una etapa posterior.", 400);
+        }
+        $ahora = ahora();
+        $pdo = $this->conexion;
+        $pdo->beginTransaction();
+        $cambio = $pdo->prepare("UPDATE HistorialVentas SET Estado_Envio = ?, Fecha_Estado_Envio = ? WHERE Id_Venta = ? AND Estado_Envio = ? AND Estado NOT IN ('Cancelada', 'Finalizado')");
+        $cambio->execute([$estado, $ahora, $idVenta, $venta['Estado_Envio']]);
+        if ($cambio->rowCount() === 0) {
+            $pdo->rollBack();
+            throw new Exception("El pedido cambió mientras lo editabas. Revisa su estado actual.", 409);
+        }
+        $pdo->prepare("INSERT INTO HistorialEstadosEnvio (Id_Venta, Estado, Fecha) VALUES (?, ?, ?)")->execute([$idVenta, $estado, $ahora]);
+        $pdo->commit();
+        [$asunto, $mensaje] = avisoEnvio($estado, $this->tienda['Nombre_Tienda'], $this->tienda['Direccion'], $estado === 'Entregado');
+        notificar($this->idUsuario, $venta['Id_Usuario'], $asunto, $mensaje);
+        return "Pedido actualizado: $estado. Avisamos al cliente.";
+    }
+
+    /* Cancelar repone el stock de esta tienda, libera el cupón y ajusta el total de la factura, todo en bloque. */
+    public function cancelarVenta($idVenta, $motivo)
+    {
+        $venta = $this->ventaPropia($idVenta);
+        $pdo = $this->conexion;
+        $pdo->beginTransaction();
+        try {
+            $cancelada = $pdo->prepare("UPDATE HistorialVentas SET Estado = 'Cancelada' WHERE Id_Venta = ? AND Estado NOT IN ('Finalizado', 'Cancelada')");
+            $cancelada->execute([$idVenta]);
+            if ($cancelada->rowCount() === 0) throw new Exception("Esta venta ya no se puede cancelar.", 409);
+            if ($venta['Id_FacturaTienda']) {
+                $pdo->prepare("DELETE FROM CuponesUso WHERE Id_FacturaTienda = ?")->execute([$venta['Id_FacturaTienda']]);
+            }
+            if ($venta['Id_Carrito']) {
+                $pdo->prepare("UPDATE Productos p JOIN (SELECT d.Id_Producto, SUM(d.Cantidad) AS N FROM DetallesCarrito d JOIN Productos x ON x.Id_Producto = d.Id_Producto
+                        WHERE d.Id_Carrito = ? AND x.Id_Tienda = ? GROUP BY d.Id_Producto) dev ON dev.Id_Producto = p.Id_Producto SET p.Stock = p.Stock + dev.N")
+                    ->execute([$venta['Id_Carrito'], $this->idTienda()]);
+            }
+            if ($venta['Id_Factura']) {
+                $pdo->prepare("UPDATE Facturas SET Total = (SELECT COALESCE(SUM(v.Total), 0) FROM HistorialVentas v JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda
+                        WHERE ft.Id_FacturaUniversal = ? AND v.Estado <> 'Cancelada') WHERE Id_Factura = ?")->execute([$venta['Id_Factura'], $venta['Id_Factura']]);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        $texto = $motivo !== '' ? " Motivo: $motivo." : "";
+        notificar($this->idUsuario, $venta['Id_Usuario'], "Tu pedido fue cancelado",
+            "La tienda {$this->tienda['Nombre_Tienda']} canceló tu pedido del " . date('d/m/Y', strtotime($venta['Fecha'])) . " por " . pesos($venta['Total']) .
+            ".$texto Si ya habías pagado, contacta a la tienda o radica una PQRS.");
+        return "Cancelaste la venta y notificamos al cliente.";
     }

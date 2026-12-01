@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Avisos - MULTISHOP</title>
+    <link rel="icon" type="image/png" href="../Assets/img/LOGO.png">
+    <link rel="preload" href="../Assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../Assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../Assets/css/tokens.css">
+    <link rel="stylesheet" href="../Assets/css/base.css">
+    <link rel="stylesheet" href="../Assets/css/components.css">
+    <link rel="stylesheet" href="../Assets/css/layout.css">
+    <link rel="stylesheet" href="../Assets/css/pages.css">
+    <link rel="stylesheet" href="../Assets/css/pages-catalogo.css">
+    <link rel="stylesheet" href="../Assets/css/pages-cuenta.css">
+    <link rel="stylesheet" href="../Assets/css/pages-paneles.css">
+    <link rel="stylesheet" href="../Assets/css/multishop.css">
+    <script>
+        // Tema guardado antes de dibujar (sin parpadeo).
+        try { var t = localStorage.getItem('ms-tema'); if (t === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); } } catch (e) { }
+    </script>
+</head>
+<body data-pagina="avisos">
+<header id="barraNav"></header>
+
+<main id="contenido" class="ms-main" tabindex="-1">
+    <div class="container">
+        <div class="ms-panel">
+            <aside id="panelLateral"></aside>
+            <section class="ms-panel-main">
+        <div class="ms-page-head">
+            <div><h1>Avisos</h1><p>Los avisos aparecen arriba del catálogo de tu tienda.</p></div>
+            
+        </div>
+                <form id="formAviso" class="ms-card pn-bloque" enctype="multipart/form-data">
+                    <div class="pn-bloque-cab"><h2>Nuevo aviso</h2><p>Un texto corto o una imagen (promociones, horarios especiales...).</p></div>
+                    <div class="pn-sub">
+                        <div class="ms-opciones">
+                            <label class="ms-opcion"><input type="radio" name="tipo" value="Texto" checked><span><i class="bi bi-fonts"></i>Texto</span></label>
+                            <label class="ms-opcion"><input type="radio" name="tipo" value="Imagen"><span><i class="bi bi-image"></i>Imagen</span></label>
+                        </div>
+                        <div id="grupoTexto"><label class="form-label" for="textoAviso">Texto del aviso</label><textarea class="form-control" id="textoAviso" name="texto" rows="2" maxlength="1000"></textarea></div>
+                        <div id="grupoImagen" hidden><label class="form-label" for="imagenAviso">Imagen del aviso</label><input type="file" class="form-control" id="imagenAviso" name="imagen" accept="image/*"></div>
+                        <div class="pn-acciones"><button class="btn btn-ms-primary" type="submit"><i class="bi bi-megaphone"></i>Publicar aviso</button></div>
+                        <p id="mensajeAviso" class="ms-mensaje" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+                <section class="pn-seccion"><h2 class="pn-subtitulo">Publicados</h2><div id="listaAvisos"></div></section>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer id="piePagina"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../Controlador/comun.js"></script>
+<script src="../Controlador/vendedor.js"></script>
+</body>
+</html>

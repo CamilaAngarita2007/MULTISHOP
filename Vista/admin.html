@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Administracion - MULTISHOP</title>
+    <link rel="icon" type="image/png" href="../Assets/img/LOGO.png">
+    <link rel="preload" href="../Assets/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../Assets/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../Assets/css/tokens.css">
+    <link rel="stylesheet" href="../Assets/css/base.css">
+    <link rel="stylesheet" href="../Assets/css/components.css">
+    <link rel="stylesheet" href="../Assets/css/layout.css">
+    <link rel="stylesheet" href="../Assets/css/pages.css">
+    <link rel="stylesheet" href="../Assets/css/pages-catalogo.css">
+    <link rel="stylesheet" href="../Assets/css/pages-cuenta.css">
+    <link rel="stylesheet" href="../Assets/css/pages-paneles.css">
+    <link rel="stylesheet" href="../Assets/css/multishop.css">
+    <script>
+        // Verifica que este en modo oscuro
+        try { var t = localStorage.getItem('ms-tema'); if (t === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); document.documentElement.setAttribute('data-bs-theme', 'dark'); } } catch (e) { }
+    </script>
+</head>
+<body data-pagina="resumen">
+<header id="barraNav"></header>
+
+<main id="contenido" class="ms-main" tabindex="-1">
+    <div class="container">
+        <div class="ms-panel">
+            <aside id="panelLateral"></aside>
+            <section class="ms-panel-main">
+        <div class="ms-page-head">
+            <div><h1>Administración</h1><p>Resumen de la plataforma MultiShop.</p></div>
+            
+        </div>
+                <div class="pn-stats" id="cifras"></div>
+                <section class="ms-card pn-panel pn-seccion"><div class="pn-panel-cab"><h2>Accesos rápidos</h2></div>
+                    <ul class="pn-accesos">
+                        <li><a href="adminPeticiones.html"><span><b>Peticiones de tienda</b><small>Aprobar o rechazar nuevas tiendas</small></span><i class="bi bi-chevron-right"></i></a></li>
+                        <li><a href="adminUsuarios.html"><span><b>Usuarios</b><small>Bloquear, desbloquear y roles</small></span><i class="bi bi-chevron-right"></i></a></li>
+                        <li><a href="adminPqrs.html"><span><b>PQRS y reportes</b><small>Incluye los reportes de chat</small></span><i class="bi bi-chevron-right"></i></a></li>
+                        <li><a href="adminLogs.html"><span><b>Registro de acciones</b><small>Lo que han hecho los administradores</small></span><i class="bi bi-chevron-right"></i></a></li>
+                    </ul></section>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer id="piePagina"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../Controlador/comun.js"></script>
+<script src="../Controlador/admin.js"></script>
+</body>
+</html>

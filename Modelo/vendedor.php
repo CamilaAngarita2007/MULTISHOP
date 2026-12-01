@@ -90,3 +90,219 @@ class vendedor
         $this->conexion->prepare($sql)->execute([$nombre, $idCategoria, texto($datos, 'direccion', 250) ?: null, texto($datos, 'horario', 150) ?: null,
             implode(',', $colores), implode(',', $metodos), $logo, $fondo, $imagenQr, $this->idTienda()]);
     }
+    /* ---------- Productos ---------- */
+
+    public function productos()
+    {
+        $consulta = $this->conexion->prepare("SELECT p.*, " . SQL_PRECIO_VIGENTE . " AS Precio_Vigente, " . SQL_REBAJA_VIGENTE . " AS En_Oferta
+            FROM Productos p WHERE p.Id_Tienda = ? AND p.Activo = 1 ORDER BY p.Id_Producto DESC");
+        $consulta->execute([$this->idTienda()]);
+        return $consulta->fetchAll();
+    }
+
+    private function productoPropio($idProducto)
+    {
+        $consulta = $this->conexion->prepare("SELECT * FROM Productos WHERE Id_Producto = ? AND Id_Tienda = ? AND Activo = 1");
+        $consulta->execute([$idProducto, $this->idTienda()]);
+        $producto = $consulta->fetch();
+        if (!$producto) throw new Exception("El producto no existe.", 404);
+        return $producto;
+    }
+
+    public function producto($idProducto)
+    {
+        $producto = $this->productoPropio($idProducto);
+        $consulta = $this->conexion->prepare("SELECT Id_ProductoImagen, Imagen FROM ProductoImagenes WHERE Id_Producto = ? ORDER BY Orden");
+        $consulta->execute([$idProducto]);
+        $producto['imagenes'] = $consulta->fetchAll();
+        $consulta = $this->conexion->prepare("SELECT Id_ColorProducto, Nombre_Color, Color_Hex, Imagen FROM ColoresProducto WHERE Id_Producto = ? ORDER BY Id_ColorProducto");
+        $consulta->execute([$idProducto]);
+        $producto['colores'] = $consulta->fetchAll();
+        return $producto;
+    }
+
+    public function guardarProducto($datos, $archivos)
+    {
+        $id = entero($datos, 'idProducto');
+        $nombre = texto($datos, 'nombre', 150);
+        $precio = decimalONulo($datos, 'precio');
+        $stock = entero($datos, 'stock', -1);
+        if ($nombre === '') throw new Exception("El nombre del producto es obligatorio.", 400);
+        if ($precio === null || $precio <= 0) throw new Exception("El precio debe ser mayor que cero.", 400);
+        if ($stock < 0) throw new Exception("El stock no puede ser negativo.", 400);
+
+        $rebaja = !empty($datos['rebaja']) && $datos['rebaja'] !== 'false';
+        $precioRebajado = $rebaja ? decimalONulo($datos, 'precioRebajado') : null;
+        $inicio = $rebaja ? fechaONula($datos, 'inicioRebaja') : null;
+        $fin = $rebaja ? fechaONula($datos, 'finRebaja') : null;
+        if ($rebaja) {
+            if ($precioRebajado === null || $precioRebajado <= 0) throw new Exception("Indica el precio rebajado.", 400);
+            if ($precioRebajado >= $precio) throw new Exception("El precio rebajado debe ser menor que el precio normal.", 400);
+            if ($inicio && $fin && $fin < $inicio) throw new Exception("La rebaja no puede terminar antes de empezar.", 400);
+        }
+        $variantes = !empty($datos['variantes']) && $datos['variantes'] !== 'false';
+        $tallas = $variantes ? implode(',', array_filter(array_map('trim', explode(',', texto($datos, 'tallas', 300))))) : null;
+        $colores = $variantes ? json_decode((string)($datos['colores'] ?? '[]'), true) : [];
+        if (!is_array($colores)) $colores = [];
+
+        $pdo = $this->conexion;
+        $nuevasRutas = [];
+        try {
+            $imagen = guardarArchivo($archivos['imagen'] ?? null, 'productos');
+            if ($imagen) $nuevasRutas[] = $imagen;
+            $pdo->beginTransaction();
+            $valores = [$nombre, texto($datos, 'descripcion', 1000) ?: null, $precio, $stock, texto($datos, 'variante', 100) ?: null,
+                $rebaja ? 1 : 0, $precioRebajado, $inicio, $fin, $variantes ? 1 : 0, $tallas ?: null];
+            if ($id > 0) {
+                $this->productoPropio($id);
+                $pdo->prepare("UPDATE Productos SET Nombre_Producto = ?, Descripcion = ?, Precio = ?, Stock = ?, Variante = ?, Rebaja_Temporal = ?, Precio_Rebajado = ?,
+                    Fecha_Inicio_Rebaja = ?, Fecha_Fin_Rebaja = ?, Tiene_Variantes = ?, Tallas_Disponibles = ?, Imagen = COALESCE(?, Imagen) WHERE Id_Producto = ?")
+                    ->execute(array_merge($valores, [$imagen, $id]));
+            } else {
+                $pdo->prepare("INSERT INTO Productos (Nombre_Producto, Descripcion, Precio, Stock, Variante, Rebaja_Temporal, Precio_Rebajado, Fecha_Inicio_Rebaja,
+                    Fecha_Fin_Rebaja, Tiene_Variantes, Tallas_Disponibles, Imagen, Id_Tienda, Activo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)")
+                    ->execute(array_merge($valores, [$imagen, $this->idTienda()]));
+                $id = (int)$pdo->lastInsertId();
+            }
+
+            // Galería: se quitan las fotos marcadas y se suman las nuevas hasta el tope.
+            $quitar = array_map('intval', json_decode((string)($datos['eliminarImagenes'] ?? '[]'), true) ?: []);
+            $aBorrar = [];
+            if ($quitar) {
+                $marcas = implode(',', array_fill(0, count($quitar), '?'));
+                $consulta = $pdo->prepare("SELECT Imagen FROM ProductoImagenes WHERE Id_Producto = ? AND Id_ProductoImagen IN ($marcas)");
+                $consulta->execute(array_merge([$id], $quitar));
+                $aBorrar = $consulta->fetchAll(PDO::FETCH_COLUMN);
+                $pdo->prepare("DELETE FROM ProductoImagenes WHERE Id_Producto = ? AND Id_ProductoImagen IN ($marcas)")->execute(array_merge([$id], $quitar));
+            }
+            $consulta = $pdo->prepare("SELECT COUNT(*), COALESCE(MAX(Orden), 0) FROM ProductoImagenes WHERE Id_Producto = ?");
+            $consulta->execute([$id]);
+            [$actuales, $orden] = $consulta->fetch(PDO::FETCH_NUM);
+            $cupo = self::MAX_IMAGENES_ADICIONALES - (int)$actuales;
+            $adicionales = $archivos['adicionales'] ?? null;
+            if ($adicionales && is_array($adicionales['name'])) {
+                for ($i = 0; $i < count($adicionales['name']) && $cupo > 0; $i++) {
+                    $archivo = ['name' => $adicionales['name'][$i], 'type' => $adicionales['type'][$i], 'tmp_name' => $adicionales['tmp_name'][$i],
+                        'error' => $adicionales['error'][$i], 'size' => $adicionales['size'][$i]];
+                    $ruta = guardarArchivo($archivo, 'productos');
+                    if (!$ruta) continue;
+                    $nuevasRutas[] = $ruta;
+                    $pdo->prepare("INSERT INTO ProductoImagenes (Id_Producto, Imagen, Orden) VALUES (?, ?, ?)")->execute([$id, $ruta, ++$orden]);
+                    $cupo--;
+                }
+            }
+
+            // Colores: se conservan los que siguen en el formulario, se agregan los nuevos y se borran los demás.
+            $conservados = [];
+            foreach ($colores as $indice => $color) {
+                $nombreColor = mb_substr(trim((string)($color['nombre'] ?? '')), 0, 50);
+                if ($nombreColor === '') continue;
+                $hex = preg_match('/^#[0-9A-Fa-f]{6}$/', $color['hex'] ?? '') ? strtoupper($color['hex']) : null;
+                $foto = guardarArchivo($archivos["colorImagen_$indice"] ?? null, 'productos-color');
+                if ($foto) $nuevasRutas[] = $foto;
+                $idColor = (int)($color['id'] ?? 0);
+                if ($idColor > 0) {
+                    $actualizado = $pdo->prepare("UPDATE ColoresProducto SET Nombre_Color = ?, Color_Hex = ?, Imagen = COALESCE(?, Imagen) WHERE Id_ColorProducto = ? AND Id_Producto = ?");
+                    $actualizado->execute([$nombreColor, $hex, $foto, $idColor, $id]);
+                    $conservados[] = $idColor;
+                } else {
+                    $pdo->prepare("INSERT INTO ColoresProducto (Id_Producto, Nombre_Color, Color_Hex, Imagen) VALUES (?, ?, ?, ?)")->execute([$id, $nombreColor, $hex, $foto]);
+                    $conservados[] = (int)$pdo->lastInsertId();
+                }
+            }
+            $sql = "DELETE FROM ColoresProducto WHERE Id_Producto = ?" . ($conservados ? " AND Id_ColorProducto NOT IN (" . implode(',', $conservados) . ")" : "");
+            $pdo->prepare($sql)->execute([$id]);
+
+            $pdo->commit();
+            foreach ($aBorrar as $ruta) eliminarArchivo($ruta);
+            return $id;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            foreach ($nuevasRutas as $ruta) eliminarArchivo($ruta);
+            throw $e;
+        }
+    }
+
+    /* Si el producto ya está en algún carrito o pedido, se oculta del catálogo para no romper esas facturas. */
+    public function eliminarProducto($idProducto)
+    {
+        $this->productoPropio($idProducto);
+        $consulta = $this->conexion->prepare("SELECT COUNT(*) FROM DetallesCarrito WHERE Id_Producto = ?");
+        $consulta->execute([$idProducto]);
+        if ($consulta->fetchColumn() > 0) {
+            $this->conexion->prepare("UPDATE Productos SET Activo = 0 WHERE Id_Producto = ?")->execute([$idProducto]);
+            $this->conexion->prepare("DELETE FROM Favoritos WHERE Id_Producto = ?")->execute([$idProducto]);
+        } else {
+            $this->conexion->prepare("DELETE FROM Productos WHERE Id_Producto = ?")->execute([$idProducto]);
+        }
+    }
+
+    /* ---------- Avisos ---------- */
+
+    public function avisos()
+    {
+        $consulta = $this->conexion->prepare("SELECT * FROM Avisos WHERE Id_Tienda = ? ORDER BY Fecha_Publicacion DESC");
+        $consulta->execute([$this->idTienda()]);
+        return $consulta->fetchAll();
+    }
+
+    /* Un aviso de imagen solo puede ser un archivo subido y validado, nunca un enlace cualquiera. */
+    public function crearAviso($tipo, $textoAviso, $archivo)
+    {
+        if ($tipo === 'Imagen') {
+            $contenido = guardarArchivo($archivo, 'avisos');
+            if (!$contenido) throw new Exception("Sube la imagen del aviso.", 400);
+        } else {
+            $tipo = 'Texto';
+            $contenido = $textoAviso;
+            if ($contenido === '') throw new Exception("Escribe el texto del aviso.", 400);
+        }
+        $this->conexion->prepare("INSERT INTO Avisos (Id_Tienda, Tipo, Contenido, Fecha_Publicacion) VALUES (?, ?, ?, ?)")
+            ->execute([$this->idTienda(), $tipo, $contenido, ahora()]);
+    }
+
+    public function eliminarAviso($idAviso)
+    {
+        $consulta = $this->conexion->prepare("SELECT * FROM Avisos WHERE Id_Aviso = ? AND Id_Tienda = ?");
+        $consulta->execute([$idAviso, $this->idTienda()]);
+        $aviso = $consulta->fetch();
+        if ($aviso) {
+            $this->conexion->prepare("DELETE FROM Avisos WHERE Id_Aviso = ?")->execute([$idAviso]);
+            if ($aviso['Tipo'] === 'Imagen') eliminarArchivo($aviso['Contenido']);
+        }
+    }
+
+    /* ---------- PQRS y calificaciones ---------- */
+
+    public function pqrs()
+    {
+        $consulta = $this->conexion->prepare("SELECT q.*, u.Nombre, u.Apellido, u.Correo FROM Pqrs q JOIN Usuarios u ON u.Id_Usuario = q.Id_Usuario
+            WHERE q.Id_Tienda = ? ORDER BY q.Estado = 'Pendiente' DESC, q.Fecha DESC");
+        $consulta->execute([$this->idTienda()]);
+        return $consulta->fetchAll();
+    }
+
+    public function responderPqrs($idPqrs, $respuesta)
+    {
+        if ($respuesta === '') throw new Exception("Escribe la respuesta.", 400);
+        $consulta = $this->conexion->prepare("SELECT * FROM Pqrs WHERE Id_PQRS = ? AND Id_Tienda = ?");
+        $consulta->execute([$idPqrs, $this->idTienda()]);
+        $pqrs = $consulta->fetch();
+        if (!$pqrs) throw new Exception("La PQRS no existe.", 404);
+        $this->conexion->prepare("UPDATE Pqrs SET Respuesta = ?, Estado = 'Respondida' WHERE Id_PQRS = ?")->execute([$respuesta, $idPqrs]);
+        notificar($this->idUsuario, $pqrs['Id_Usuario'], "Tu PQRS fue respondida",
+            "{$this->tienda['Nombre_Tienda']} respondió tu " . mb_strtolower($pqrs['Tipo']) . ": $respuesta");
+    }
+
+    public function calificaciones()
+    {
+        $consulta = $this->conexion->prepare("SELECT c.Puntuacion, c.Comentario, c.Fecha, u.Nombre, u.Apellido FROM Calificaciones c
+            JOIN Usuarios u ON u.Id_Usuario = c.Id_Usuario WHERE c.Id_Tienda = ? ORDER BY c.Fecha DESC");
+        $consulta->execute([$this->idTienda()]);
+        $lista = $consulta->fetchAll();
+        foreach ($lista as &$c) {
+            $c['Nombre'] = nombreVisible($c['Nombre'], $c['Apellido']);
+            unset($c['Apellido']);
+        }
+        return $lista;
+    }

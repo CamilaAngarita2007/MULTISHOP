@@ -39,3 +39,14 @@
 
 /* ---------- Chat: el formulario de cupón y el reporte dentro de la conversación ---------- */
 .ms-chat-cab .acciones { display: flex; gap: var(--s-2); flex: none; }
+
+/* ---------- Panel: espacio inferior para que los botones flotantes no tapen el contenido ---------- */
+.ms-panel { padding-bottom: var(--s-8); }
+.pn-item .acciones { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+/* ---------- Factura impresa ---------- */
+@media print {
+  .ms-header, .ms-footer, .ms-fab, .no-imprimir { display: none !important; }
+  body { background: #fff; }
+  .ms-grupo { break-inside: avoid; box-shadow: none; }
+}

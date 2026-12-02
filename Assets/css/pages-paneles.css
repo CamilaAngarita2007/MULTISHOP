@@ -149,3 +149,26 @@ a.ms-stat:hover { border-color: var(--line-strong); box-shadow: var(--sh-2); col
 .pn-prev { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .pn-prev > div { padding: .6rem 1rem; border-radius: var(--r-md); font-weight: 650; font-size: .875rem; text-align: center; background: var(--accent); color: var(--accent-contrast); }
 .pn-prev > #previewHeader { flex: 1 1 8rem; }
+
+/* ---------- Tarjetas de elementos (PQRS, peticiones, avisos...) ---------- */
+.pn-lista { display: grid; gap: var(--s-3); }
+.pn-item { display: grid; gap: var(--s-2); padding: var(--s-4) var(--s-5); min-width: 0; }
+.pn-item-cab { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.pn-item-cab .quien { font-weight: 650; overflow-wrap: anywhere; }
+.pn-item-cab .badges { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.pn-item p { margin: 0; overflow-wrap: anywhere; }
+.pn-item .meta { color: var(--text-3); font-size: .8125rem; }
+.pn-item form { margin-top: var(--s-2); }
+.pn-respuesta { margin-top: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); font-size: .9375rem; overflow-wrap: anywhere; }
+.pn-respuesta b { display: block; font-size: .8125rem; color: var(--text-3); font-weight: 650; margin-bottom: .15rem; }
+.pn-docs summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent-link); font-weight: 650; }
+.pn-docs ul { margin: 0 0 var(--s-2); padding-left: 1.2rem; }
+.pn-docs li { padding: .25rem 0; }
+
+.pn-avisos { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+.pn-aviso { display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.pn-aviso-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2); }
+.pn-aviso-texto { flex: 1; padding: var(--s-4) var(--s-4) 0; margin: 0; overflow-wrap: anywhere; }
+.pn-aviso-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-4); margin-top: auto; }
+.pn-aviso-pie form { margin: 0; }
+.pn-aviso-pie .meta { color: var(--text-3); font-size: .8125rem; }

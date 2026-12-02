@@ -1,0 +1,58 @@
+/* =====================================================================
+   MULTISHOP · Estilos de pantallas concretas (inicio, tienda, producto, carrito, chat, paneles...)
+   ===================================================================== */
+
+
+/* ---------- Inicio ---------- */
+.ms-hero { position: relative; isolation: isolate; color: var(--text-on-dark); background: var(--cafe-900, #3A1E18) url("../img/Fondos/hero-fondo.jpg") center / cover no-repeat; }
+.ms-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, rgb(48 24 19 / .94) 0%, rgb(58 30 24 / .82) 52%, rgb(58 30 24 / .55) 100%); }
+.ms-hero-grid { display: grid; gap: var(--s-7); align-items: center; padding-block: clamp(2.5rem, 6vw, 5.5rem); }
+@media (min-width: 992px) { .ms-hero-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+.ms-hero-texto h1 { color: #fff; font-size: var(--step-5); max-width: 17ch; margin: 0 0 var(--s-4); }
+.ms-hero-texto > p { color: rgb(255 255 255 / .86); font-size: var(--step-1); max-width: 52ch; margin: 0 0 var(--s-5); }
+.ms-hero-busqueda { display: flex; align-items: center; gap: .5rem; max-width: 560px; padding: .4rem .4rem .4rem 1.1rem; background: var(--surface); border-radius: var(--r-pill); box-shadow: var(--sh-3); color: var(--text); }
+.ms-hero-busqueda > i { color: var(--text-3); }
+.ms-hero-busqueda input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; min-height: 44px; }
+.ms-hero-busqueda:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ms-hero-busqueda .btn { border-radius: var(--r-pill); min-height: 44px; padding-inline: 1.4rem; }
+.ms-hero-cifras { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: none; padding: 0; margin: var(--s-5) 0 0; color: rgb(255 255 255 / .8); }
+.ms-hero-cifras strong { font: 700 var(--step-2) var(--font-display); color: #fff; margin-right: .25rem; }
+.ms-hero-demo { background: var(--surface); color: var(--text); border-radius: var(--r-xl); padding: var(--s-5); box-shadow: var(--sh-3); max-width: 460px; width: 100%; justify-self: end; }
+.ms-hero-demo-titulo { font: 700 1.05rem var(--font-display); margin: 0 0 var(--s-3); }
+.ms-hero-demo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); }
+.ms-hero-demo li { display: grid; grid-template-columns: 52px 1fr auto; gap: var(--s-3); align-items: center; padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+.ms-hero-demo li:last-child { border-bottom: 0; padding-bottom: 0; }
+.ms-hero-demo .foto { width: 52px; height: 52px; border-radius: var(--r-sm); object-fit: cover; background: var(--surface-2); }
+.ms-hero-demo .tienda { display: flex; align-items: center; gap: .35rem; font-size: .75rem; color: var(--text-3); }
+.ms-hero-demo .tienda img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; }
+.ms-hero-demo .nombre { display: block; font-weight: 600; font-size: .9rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.ms-hero-demo .precio { font: 700 .95rem var(--font-display); }
+.ms-hero-demo-pie { margin: var(--s-4) 0 0; padding: .6rem .9rem; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-soft-text); font-weight: 600; font-size: .875rem; display: flex; align-items: center; gap: .5rem; }
+.ms-grid-tiendas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.ms-grid-tiendas > div, .ms-grid > div { display: flex; }
+.ms-grid-tiendas > div > *, .ms-grid > div > * { flex: 1; min-width: 0; }
+.ms-anuncios { border-radius: var(--r-xl); overflow: hidden; background: var(--surface-2); box-shadow: var(--sh-1); }
+.ms-anuncios img { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; display: block; }
+@media (max-width: 575px) { .ms-anuncios img { aspect-ratio: 16 / 9; } }
+.ms-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5); margin-block: var(--s-8) var(--s-8); padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--r-xl); background: var(--accent-deep); color: var(--text-on-dark); }
+.ms-cta h2 { color: #fff; font-size: var(--step-3); margin: 0 0 .5rem; }
+.ms-cta p { margin: 0; max-width: 52ch; color: rgb(255 255 255 / .85); }
+.ms-cta .btn { background: #fff; color: var(--accent-deep); border-color: #fff; font-weight: 700; }
+.ms-cta .btn:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-filtro-tiendas { display: flex; gap: .5rem; width: min(100%, 380px); }
+
+/* ---------- Pulido final ---------- */
+.ms-pcard-elegir { position: relative; z-index: 2; min-height: 40px; display: inline-flex; align-items: center; }
+.btn:disabled, .btn.disabled { opacity: 1; background: var(--surface-2); border-color: var(--line); color: var(--text-3); cursor: not-allowed; }
+@media (pointer: coarse) { .btn-sm { min-height: 44px; padding-inline: .95rem; } .ms-pcard-add .btn, .ms-pcard-elegir { min-height: 44px; } }
+@media (max-width: 575.98px) {
+  .ms-grid-tiendas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .ms-grid-tiendas .ms-scard-banner { height: 72px; }
+  .ms-grid-tiendas .ms-scard-body { padding: var(--s-2) var(--s-3) var(--s-3); }
+  .ms-grid-tiendas .ms-scard-body h3 { font-size: 1rem; }
+  .ms-grid-tiendas .ms-scard-meta { flex-direction: column; align-items: flex-start; gap: .1rem; }
+  .ms-main, main { padding-bottom: 5.5rem; }
+}
+.ms-pcard-pie { flex-wrap: wrap; }
+.ms-precio { white-space: nowrap; }
+@media (max-width: 575.98px) { .ms-pcard-body { padding: var(--s-3); } .ms-precio { font-size: 1.05rem; } .ms-pcard-elegir { padding-inline: .7rem; } }

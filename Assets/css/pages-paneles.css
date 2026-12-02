@@ -130,3 +130,22 @@ a.ms-stat:hover { border-color: var(--line-strong); box-shadow: var(--sh-2); col
   .pn-color-fila .archivo { grid-column: 3; grid-row: 1; }
   .pn-color-fila .btn-quitar-color { grid-column: 4; grid-row: 1; }
 }
+
+/* Rueda cromática y colores de la tienda */
+.pn-colores { display: flex; flex-wrap: wrap; gap: var(--s-5) var(--s-6); align-items: flex-start; }
+.pn-rueda-caja { display: grid; gap: var(--s-2); justify-items: center; width: min(100%, 14rem); }
+.pn-rueda { width: 100%; height: auto; aspect-ratio: 1; cursor: pointer; }
+.wheel-cell { cursor: pointer; stroke: var(--surface); stroke-width: .75px; transition: filter var(--t-fast) var(--ease), stroke-width var(--t-fast) var(--ease); }
+.wheel-cell:hover { filter: brightness(1.08); stroke: var(--text); stroke-width: 2px; }
+.pn-slots { flex: 1 1 15rem; display: grid; gap: var(--s-4); min-width: 0; }
+.pn-slot { display: grid; gap: .35rem; }
+.pn-slot-nombre { font-weight: 650; font-size: .9375rem; }
+.pn-slot-fila { display: flex; align-items: center; gap: var(--s-3); }
+.ms-slot-color { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2px solid var(--line-strong); padding: 0; cursor: pointer; background: var(--surface-2); transition: box-shadow var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.ms-slot-color:hover { border-color: var(--text-3); }
+.ms-slot-color.active { border-color: var(--accent-link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-vivid) 40%, transparent); }
+.ms-slot-vacio { background: repeating-conic-gradient(var(--line-strong) 0% 25%, var(--surface) 0% 50%) 50% / 12px 12px; }
+.pn-slot code { color: var(--text-2); font-size: .875rem; }
+.pn-prev { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.pn-prev > div { padding: .6rem 1rem; border-radius: var(--r-md); font-weight: 650; font-size: .875rem; text-align: center; background: var(--accent); color: var(--accent-contrast); }
+.pn-prev > #previewHeader { flex: 1 1 8rem; }

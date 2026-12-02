@@ -268,3 +268,21 @@ a.list-group-item-action:hover { background: var(--surface-2); border-color: var
 .ms-chip:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent-soft-text); }
 .ms-chip.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 .ms-chip i { font-size: 1rem; }
+
+/* ---------- Estrellas, precio, cantidad ---------- */
+.ms-estrellas { display: inline-flex; gap: 1px; color: var(--star); white-space: nowrap; font-size: .9em; vertical-align: middle; }
+.ms-calif { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; color: var(--text-3); }
+.ms-calif b { color: var(--text); font-weight: 650; }
+
+.ms-precio { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
+.ms-precio .antes { font-family: var(--font-body); font-weight: 500; font-size: .8125rem; color: var(--text-3); text-decoration: line-through; letter-spacing: 0; }
+.ms-precio.oferta { color: var(--sale); }
+.ms-precio-grande { font-family: var(--font-display); font-weight: 750; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.8rem); letter-spacing: -0.03em; line-height: 1; }
+
+.ms-qty { display: inline-flex; align-items: center; border: 1.5px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+.ms-qty button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text); font-size: 1.1rem; cursor: pointer; transition: background-color var(--t-fast); }
+.ms-qty button:hover { background: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-qty input { width: 52px; height: 42px; border: 0; background: transparent; color: var(--text); text-align: center; font: 650 1rem var(--font-body); -moz-appearance: textfield; }
+.ms-qty input::-webkit-outer-spin-button, .ms-qty input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.ms-qty input:focus { outline: none; }
+.ms-qty:focus-within { border-color: var(--accent-link); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-vivid) 28%, transparent); }

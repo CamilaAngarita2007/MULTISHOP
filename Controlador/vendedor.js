@@ -63,3 +63,49 @@ async function cargarProductos() {
         cargarProductos();
     }));
 }
+
+async function cargarVentas() {
+    const selector = document.getElementById("filtroVentas");
+    if (!selector.dataset.listo) {
+        selector.dataset.listo = "1";
+        selector.addEventListener("change", cargarVentas);
+    }
+    const resultado = await api("apiVendedor.php?accion=ventas");
+    if (!resultado.ok) return avisar(resultado.message, "error");
+    const filtro = selector.value;
+    const ventas = resultado.data.filter(v => !filtro || (filtro === "abiertas" ? v.puedeCancelar : v.Estado === filtro));
+    const lista = document.getElementById("listaVentas");
+    lista.innerHTML = ventas.length ? `<div class="pn-lista">${ventas.map(v => `
+        <article class="ms-card pn-item">
+            <div class="pn-item-cab">
+                <div><span class="quien">Pedido #${v.Id_Factura || v.Id_Venta} · ${escaparHtml(v.Nombre + " " + v.Apellido)}</span>
+                    <span class="meta d-block">${fecha(v.Fecha, true)} · ${escaparHtml(v.Metodo_Pago || "")} · ${TEXTO_ENTREGA[v.Tipo_Entrega] || "—"}</span></div>
+                <div class="badges">${insigniaEstado(v.Estado)}<span class="badge"><i class="bi bi-truck"></i>${escaparHtml(v.Estado_Envio)}</span><span class="badge">${pesos(v.Total)}</span></div>
+            </div>
+            <ul class="pn-filas">${v.productos.map(p => `<li><span>${p.Cantidad} × ${escaparHtml(p.Nombre_Producto)}</span>
+                <span class="sec">${[p.Talla_Seleccionada, p.Color_Seleccionado].filter(Boolean).map(escaparHtml).join(" · ")}</span></li>`).join("")}</ul>
+            <p class="meta">${v.Direccion_Entrega ? `<i class="bi bi-geo-alt"></i> ${escaparHtml(v.Direccion_Entrega)} · ` : ""}${v.Nombre_Destinatario
+                ? `Recibe: ${escaparHtml(v.Nombre_Destinatario)} · ${escaparHtml(v.Telefono_Contacto || "")}` : `Tel. del cliente: ${escaparHtml(v.Telefono || "—")}`}${Number(v.Descuento) > 0 ? ` · Cupón ${escaparHtml(v.Codigo_Cupon || "")}: -${pesos(v.Descuento)}` : ""}</p>
+            <div class="acciones">
+                ${v.siguientes.length ? `<form class="pn-seguimiento" data-venta="${v.Id_Venta}"><label class="visually-hidden" for="estado${v.Id_Venta}">Nueva etapa</label>
+                    <select class="form-select form-select-sm" id="estado${v.Id_Venta}" name="estado">${v.siguientes.map(s => `<option>${escaparHtml(s)}</option>`).join("")}</select>
+                    <button class="btn btn-sm btn-ms-primary" type="submit">Actualizar</button></form>` : ""}
+                ${v.puedeCancelar ? `<button class="btn btn-sm btn-outline-danger" data-cancelar="${v.Id_Venta}">Cancelar venta</button>` : ""}
+                ${v.Comprobante_QR ? `<a class="btn btn-sm btn-soft" href="${rutaImagen(v.Comprobante_QR)}" target="_blank" rel="noopener"><i class="bi bi-receipt"></i>Comprobante</a>` : ""}
+                <a class="btn btn-sm btn-soft" href="chat.html?con=${v.Id_Usuario}"><i class="bi bi-chat-dots"></i>Escribir al cliente</a>
+            </div>
+        </article>`).join("")}</div>` : vacio("bi-receipt", "No hay ventas con ese filtro", "Cuando un cliente te compre, el pedido aparecerá aquí.");
+
+    lista.querySelectorAll("[data-venta]").forEach(f => f.addEventListener("submit", async e => {
+        e.preventDefault();
+        f.querySelector("button").disabled = true;
+        avisarResultado(await api("apiVendedor.php?accion=estadoEnvio", { idVenta: Number(f.dataset.venta), estado: f.estado.value }));
+        cargarVentas();
+    }));
+    lista.querySelectorAll("[data-cancelar]").forEach(b => b.addEventListener("click", async () => {
+        const motivo = prompt("¿Por qué cancelas esta venta? (el cliente verá el motivo)");
+        if (motivo === null) return;
+        avisarResultado(await api("apiVendedor.php?accion=cancelarVenta", { idVenta: Number(b.dataset.cancelar), motivo }));
+        cargarVentas();
+    }));
+}

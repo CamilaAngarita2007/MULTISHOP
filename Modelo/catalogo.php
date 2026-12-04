@@ -170,3 +170,39 @@ class catalogo
 
         return ['productos' => $consulta->fetchAll(), 'total' => $total, 'pagina' => $pagina, 'totalPaginas' => $totalPaginas, 'orden' => $orden];
     }
+     /* Vista pública de una tienda: datos, avisos, calificación, cupón vigente más generoso y sus productos filtrados. */
+    public function tienda($idTienda, $filtro)
+    {
+        $consulta = $this->conexion->prepare("SELECT t.Id_Tienda, t.Id_Usuario, t.Nombre_Tienda, t.Logo, t.Paleta_Colores, t.Direccion, t.Horario,
+                t.Fondo_Navbar, t.Estado, c.Nombre_Categoria, c.Id_Categoria
+            FROM Tiendas t JOIN Categorias c ON c.Id_Categoria = t.Id_Categoria WHERE t.Id_Tienda = ?");
+        $consulta->execute([$idTienda]);
+        $tienda = $consulta->fetch();
+        if (!$tienda || $tienda['Estado'] !== 'Activa') {
+            throw new Exception("La tienda no existe o no está disponible.", 404);
+        }
+
+        $consulta = $this->conexion->prepare("SELECT Id_Aviso, Tipo, Contenido, Fecha_Publicacion FROM Avisos WHERE Id_Tienda = ? ORDER BY Fecha_Publicacion DESC");
+        $consulta->execute([$idTienda]);
+        $tienda['avisos'] = $consulta->fetchAll();
+
+        $consulta = $this->conexion->prepare("SELECT AVG(Puntuacion) AS Promedio, COUNT(*) AS Total FROM Calificaciones WHERE Id_Tienda = ?");
+        $consulta->execute([$idTienda]);
+        $tienda['calificacion'] = $consulta->fetch();
+
+        $consulta = $this->conexion->prepare("SELECT c.Codigo, c.Tipo_Descuento, c.Valor, c.Compra_Minima, c.Fecha_Fin FROM Cupones c
+            WHERE c.Id_Tienda = ? AND c.Estado = 'Activo' AND c.Fecha_Inicio <= NOW() AND DATE(c.Fecha_Fin) >= CURDATE()
+              AND (c.Usos_Maximos IS NULL OR (SELECT COUNT(*) FROM CuponesUso u WHERE u.Id_Cupon = c.Id_cupones) < c.Usos_Maximos)
+            ORDER BY c.Valor DESC LIMIT 1");
+        $consulta->execute([$idTienda]);
+        $tienda['cupon'] = $consulta->fetch() ?: null;
+
+        $tienda['miCalificacion'] = null;
+        if ($this->idCliente) {
+            $consulta = $this->conexion->prepare("SELECT Puntuacion, Comentario FROM Calificaciones WHERE Id_Tienda = ? AND Id_Usuario = ?");
+            $consulta->execute([$idTienda, $this->idCliente]);
+            $tienda['miCalificacion'] = $consulta->fetch() ?: null;
+        }
+
+        return ['tienda' => $tienda, 'listado' => $this->listarProductos($filtro, $idTienda)];
+    }

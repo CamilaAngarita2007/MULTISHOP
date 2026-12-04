@@ -22,6 +22,7 @@ try {
             $vendedor->editarTienda(leerDatos(), $_FILES);
             responder(200, true, "Tienda actualizada.");
 
+
                     case 'productos':
             responder(200, true, '', $vendedor->productos());
 

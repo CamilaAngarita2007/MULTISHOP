@@ -80,3 +80,19 @@ class catalogo
             'carritoEjemplo' => array_values($ejemplo)
         ];
     }
+    
+     /* Página "Tiendas": todas, por categoría o por nombre (sin distinguir mayúsculas ni tildes, por la colación de MySQL). */
+    public function tiendas($idCategoria, $texto)
+    {
+        $condicion = "1 = 1";
+        $parametros = [];
+        if ($idCategoria) {
+            $condicion .= " AND t.Id_Categoria = ?";
+            $parametros[] = $idCategoria;
+        }
+        if ($texto !== '') {
+            $condicion .= " AND t.Nombre_Tienda LIKE ?";
+            $parametros[] = '%' . $this->escaparLike($texto) . '%';
+        }
+        return ['categorias' => $this->categoriasConConteo(), 'tiendas' => $this->tarjetasTienda($condicion, $parametros)];
+    }

@@ -132,6 +132,7 @@
 .ms-tour-arrow.abajo { bottom: -8px; border-left: 0; border-top: 0; }
 .ms-tour-arrow.oculto { display: none; }
 
+
 /* ---------- Autenticación: panel de marca + formulario ---------- */
 .ms-auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: var(--bg); }
 .ms-auth-marca {
@@ -155,9 +156,9 @@
   .ms-auth { grid-template-columns: 1fr; }
   .ms-auth-marca { padding: var(--s-5) var(--gutter); flex-direction: row; align-items: center; }
   .ms-auth-marca .texto { display: none; }
+}
 
-
-  /* ---------- Panel lateral (vendedor y administrador) ---------- */
+/* ---------- Panel lateral (vendedor y administrador) ---------- */
 .ms-panel { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: var(--s-6); padding-block: var(--s-6) 0; align-items: start; }
 .ms-panel-nav { position: sticky; top: calc(var(--nav-h) + var(--s-4)); display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); }
 .ms-panel-quien { display: flex; align-items: center; gap: .75rem; padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
@@ -178,3 +179,23 @@
   .ms-panel-quien { display: none; }
   .ms-panel-links { flex-direction: row; overflow-x: auto; gap: .25rem; scrollbar-width: thin; }
   .ms-panel-link { white-space: nowrap; }
+}
+
+/* Botón "Crear cuenta" de la barra: blanco sobre el tono profundo */
+.ms-btn-nav { --btn-bg: #fff; --btn-fg: var(--accent-deep); --btn-bd: #fff; --btn-bg-h: color-mix(in srgb, #fff 88%, var(--accent-vivid)); --btn-fg-h: var(--accent-deep); }
+:root[data-theme="dark"] .ms-btn-nav { --btn-bg: var(--accent); --btn-fg: var(--accent-contrast); --btn-bd: var(--accent); --btn-bg-h: var(--accent-hover); --btn-fg-h: var(--accent-contrast); }
+
+/* En una tienda, el fondo de la página toma un velo del color de esa tienda */
+.tema-tienda { --wash-mix: 55%; }
+:root[data-theme="dark"] .tema-tienda { --wash-mix: 70%; }
+
+/* En el menú móvil los desplegables se abren en la misma columna (Popper les pone estilos en línea) */
+@media (max-width: 991.98px) {
+  .ms-navbar .dropdown-menu { position: static !important; transform: none !important; inset: auto !important; width: 100%; margin: .25rem 0 0 !important; box-shadow: none; border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.08); }
+  .ms-navbar .dropdown-menu .dropdown-item { color: var(--nav-fg); }
+  .ms-navbar .dropdown-menu .dropdown-item i { color: inherit; opacity: .8; }
+  .ms-navbar .dropdown-menu .dropdown-item:hover { background: rgba(255,255,255,.14); color: var(--nav-fg); }
+  .ms-navbar .dropdown-header { color: rgba(255,255,255,.8); }
+  .ms-navbar .dropdown-header .text-muted { color: rgba(255,255,255,.7) !important; }
+  .ms-navbar .dropdown-divider { border-color: rgba(255,255,255,.18); }
+}

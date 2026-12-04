@@ -35,3 +35,57 @@
 .tb-aviso > i { font-size: 1.2rem; line-height: 1.5; flex: none; }
 .tb-aviso p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .tb-aviso img { display: block; max-height: 180px; border-radius: var(--r-sm); }
+/* ---------- Barra de filtros ---------- */
+.fp { display: grid; gap: var(--s-3); margin-bottom: var(--s-5); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1); }
+.fp-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); }
+.fp-campo { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.fp-campo > label, .fp-campo > .fp-etiqueta { font-size: .8125rem; font-weight: 600; color: var(--text-2); }
+.fp-campo.crece { flex: 1 1 260px; }
+.fp-campo.precio { flex: 1 1 130px; max-width: 200px; }
+.fp-campo.cat { flex: 1 1 180px; max-width: 280px; }
+.fp-buscar { position: relative; }
+.fp-buscar > i { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.fp-buscar .form-control { padding-left: 2.6rem; }
+.fp-opciones { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.fp-fin { margin-left: auto; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); }
+.fp-quitar { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; font-weight: 600; font-size: .9375rem; }
+@media (max-width: 575.98px) {
+  .fp { padding: var(--s-3); }
+  .fp-campo.precio, .fp-campo.cat { max-width: none; }
+  .fp-fin { margin-left: 0; width: 100%; }
+  .fp-fin .fp-campo { flex: 1 1 100%; }
+}
+
+/* ---------- Página de producto ---------- */
+.pd { display: grid; gap: var(--s-6); padding-top: var(--s-2); }
+@media (min-width: 992px) { .pd { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: var(--s-7); align-items: start; } .pd-galeria { position: sticky; top: calc(var(--nav-h) + var(--s-4)); } }
+.pd-principal { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--r-xl); background: var(--surface-2); border: 1px solid var(--line); }
+.pd-minis { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+.pd-mini { width: 72px; height: 72px; padding: 0; overflow: hidden; border: 2px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); cursor: pointer; opacity: .78; transition: border-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
+.pd-mini img { width: 100%; height: 100%; object-fit: cover; }
+.pd-mini:hover { opacity: 1; border-color: var(--line-strong); }
+.pd-mini.activa { opacity: 1; border-color: var(--accent-link); }
+
+.pd-tienda { display: inline-flex; align-items: center; gap: .6rem; margin-bottom: var(--s-3); font-weight: 650; text-decoration: none; }
+.pd-tienda:hover { text-decoration: underline; }
+.pd-tienda img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+.pd-info h1 { margin: 0 0 var(--s-3); font-size: var(--step-4); overflow-wrap: anywhere; }
+.pd-valoracion { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: var(--s-4); font-size: .9375rem; }
+.pd-precio { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem var(--s-3); margin-bottom: var(--s-1); }
+.pd-precio .ms-precio-grande.oferta { color: var(--sale); }
+.pd-precio .antes { color: var(--text-3); text-decoration: line-through; font-size: 1.05rem; }
+.pd-descuento { padding: .2rem .6rem; border-radius: var(--r-pill); background: var(--sale); color: #fff; font: 700 .8125rem var(--font-body); }
+:root[data-theme="dark"] .pd-descuento { color: #2A0F0C; }
+.pd-nota { margin: 0 0 var(--s-4); color: var(--text-3); font-size: .875rem; }
+.pd-desc { margin: var(--s-4) 0; color: var(--text-2); white-space: pre-line; max-width: 62ch; }
+.pd-stock { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: var(--s-4); font-weight: 650; font-size: .9375rem; }
+.pd-stock.ok { color: var(--ok); } .pd-stock.poco { color: var(--warn); } .pd-stock.agotado { color: var(--text-3); }
+
+.pd-compra { display: grid; gap: var(--s-4); padding: var(--s-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--sh-1); }
+.pd-grupo > .pd-etiqueta { display: block; margin-bottom: var(--s-2); font-size: .875rem; font-weight: 650; color: var(--text-2); }
+.pd-grupo > .pd-etiqueta b { color: var(--text); font-weight: 650; }
+.pd-fila-comprar { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s-3); }
+.pd-fila-comprar .btn-ms-primary { flex: 1 1 200px; }
+.pd-fav { flex: none; width: 54px; padding: 0; }
+.pd-fav.on { color: var(--sale); border-color: var(--sale); }
+.pd-secundarios { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }

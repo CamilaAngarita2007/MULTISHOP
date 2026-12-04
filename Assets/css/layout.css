@@ -131,3 +131,28 @@
 .ms-tour-arrow.arriba { top: -8px; border-right: 0; border-bottom: 0; }
 .ms-tour-arrow.abajo { bottom: -8px; border-left: 0; border-top: 0; }
 .ms-tour-arrow.oculto { display: none; }
+
+/* ---------- Autenticación: panel de marca + formulario ---------- */
+.ms-auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); background: var(--bg); }
+.ms-auth-marca {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); padding: var(--s-7);
+  background: var(--accent-deep) url("../img/Fondos/hero-fondo.jpg") center / cover no-repeat; color: #fff; overflow: hidden;
+}
+.ms-auth-marca::before { content: ""; position: absolute; inset: 0; background: var(--accent-deep); opacity: .72; }
+.ms-auth-marca > * { position: relative; }
+.ms-auth-marca .ms-brand { color: #fff; font-size: 1.5rem; }
+.ms-auth-marca h2 { margin: 0 0 var(--s-3); color: #fff; font-size: var(--step-4); max-width: 14ch; }
+.ms-auth-marca p { margin: 0; max-width: 38ch; color: rgba(255, 255, 255, .86); font-size: var(--step-1); }
+.ms-auth-form { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s-5); padding: var(--s-6) var(--gutter); }
+.ms-auth-caja { width: 100%; max-width: 440px; }
+.ms-auth-caja h1 { font-size: var(--step-3); margin-bottom: .4rem; }
+.ms-auth-caja .sub { color: var(--text-2); margin-bottom: var(--s-5); }
+.ms-auth-pie { font-size: .9375rem; color: var(--text-2); text-align: center; }
+.ms-auth-sep { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0; color: var(--text-3); font-size: .875rem; }
+.ms-auth-sep::before, .ms-auth-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.ms-auth-arriba { position: absolute; top: var(--s-4); right: var(--gutter); display: flex; gap: var(--s-2); align-items: center; }
+@media (max-width: 899.98px) {
+  .ms-auth { grid-template-columns: 1fr; }
+  .ms-auth-marca { padding: var(--s-5) var(--gutter); flex-direction: row; align-items: center; }
+  .ms-auth-marca .texto { display: none; }
+}

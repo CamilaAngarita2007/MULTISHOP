@@ -194,3 +194,31 @@ function validarContrasenaNueva($contrasena)
         throw new Exception("La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número.", 400);
     }
 }
+
+
+/* ---------------------------- Precios ---------------------------- */
+
+function rebajaVigente($producto)
+{
+    $hoy = date('Y-m-d');
+    return (int)$producto['Rebaja_Temporal'] === 1
+        && $producto['Precio_Rebajado'] !== null
+        && (!$producto['Fecha_Inicio_Rebaja'] || substr($producto['Fecha_Inicio_Rebaja'], 0, 10) <= $hoy)
+        && (!$producto['Fecha_Fin_Rebaja'] || substr($producto['Fecha_Fin_Rebaja'], 0, 10) >= $hoy);
+}
+
+function precioEfectivo($producto)
+{
+    return rebajaVigente($producto) ? (float)$producto['Precio_Rebajado'] : (float)$producto['Precio'];
+}
+
+function pesos($valor)
+{
+    return '$' . number_format((float)$valor, 0, ',', '.');
+}
+
+function nombreVisible($nombre, $apellido)
+{
+    $apellido = trim((string)$apellido);
+    return $apellido === '' ? $nombre : $nombre . ' ' . mb_strtoupper(mb_substr($apellido, 0, 1)) . '.';
+}

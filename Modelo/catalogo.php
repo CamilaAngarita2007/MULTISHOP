@@ -51,3 +51,48 @@ class catalogo
         $consulta->execute($parametros);
         return $consulta->fetchAll();
     }
+    
+    public function inicio()
+    {
+        $activos = "FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda WHERE p.Activo = 1 AND t.Estado = 'Activa'";
+        $ofertas = $this->conexion->query("SELECT " . $this->columnasTarjeta() . " $activos AND p.Stock > 0 AND " . SQL_REBAJA_VIGENTE .
+            " ORDER BY p.Id_Producto DESC LIMIT 4")->fetchAll();
+        $nuevos = $this->conexion->query("SELECT " . $this->columnasTarjeta() . " $activos AND p.Stock > 0 AND p.Imagen IS NOT NULL
+            ORDER BY p.Id_Producto DESC LIMIT 8")->fetchAll();
+
+        // Carrito de ejemplo del encabezado: un producto real de tres tiendas distintas.
+        $ejemplo = [];
+        foreach ($nuevos as $p) {
+            if (!isset($ejemplo[$p['Id_Tienda']]) && count($ejemplo) < 3) {
+                $ejemplo[$p['Id_Tienda']] = $p;
+            }
+        }
+
+        return [
+            'categorias' => $this->categoriasConConteo(),
+            'tiendas' => $this->tarjetasTienda("EXISTS(SELECT 1 FROM Productos p WHERE p.Id_Tienda = t.Id_Tienda AND p.Activo = 1)", [], 8),
+            'anuncios' => $this->conexion->query("SELECT a.Id_Anuncio, a.Imagen, a.Titulo, a.Id_Tienda FROM Anuncios a
+                LEFT JOIN Tiendas t ON t.Id_Tienda = a.Id_Tienda WHERE a.Activo = 1 ORDER BY a.Orden")->fetchAll(),
+            'totalTiendas' => (int)$this->conexion->query("SELECT COUNT(*) FROM Tiendas WHERE Estado = 'Activa'")->fetchColumn(),
+            'totalProductos' => (int)$this->conexion->query("SELECT COUNT(*) $activos")->fetchColumn(),
+            'ofertas' => $ofertas,
+            'nuevos' => $nuevos,
+            'carritoEjemplo' => array_values($ejemplo)
+        ];
+    }
+    
+     /* Página "Tiendas": todas, por categoría o por nombre (sin distinguir mayúsculas ni tildes, por la colación de MySQL). */
+    public function tiendas($idCategoria, $texto)
+    {
+        $condicion = "1 = 1";
+        $parametros = [];
+        if ($idCategoria) {
+            $condicion .= " AND t.Id_Categoria = ?";
+            $parametros[] = $idCategoria;
+        }
+        if ($texto !== '') {
+            $condicion .= " AND t.Nombre_Tienda LIKE ?";
+            $parametros[] = '%' . $this->escaparLike($texto) . '%';
+        }
+        return ['categorias' => $this->categoriasConConteo(), 'tiendas' => $this->tarjetasTienda($condicion, $parametros)];
+    }

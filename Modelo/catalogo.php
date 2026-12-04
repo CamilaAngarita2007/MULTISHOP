@@ -30,7 +30,7 @@ class catalogo
                 $favorito AS Es_Favorito";
     }
 
-     private function categoriasConConteo()
+    private function categoriasConConteo()
     {
         return $this->conexion->query("SELECT c.Id_Categoria, c.Nombre_Categoria,
                 (SELECT COUNT(*) FROM Tiendas t WHERE t.Id_Categoria = c.Id_Categoria AND t.Estado = 'Activa') AS Tiendas
@@ -51,7 +51,7 @@ class catalogo
         $consulta->execute($parametros);
         return $consulta->fetchAll();
     }
-    
+
     public function inicio()
     {
         $activos = "FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda WHERE p.Activo = 1 AND t.Estado = 'Activa'";
@@ -80,8 +80,8 @@ class catalogo
             'carritoEjemplo' => array_values($ejemplo)
         ];
     }
-    
-     /* Página "Tiendas": todas, por categoría o por nombre (sin distinguir mayúsculas ni tildes, por la colación de MySQL). */
+
+    /* Página "Tiendas": todas, por categoría o por nombre (sin distinguir mayúsculas ni tildes, por la colación de MySQL). */
     public function tiendas($idCategoria, $texto)
     {
         $condicion = "1 = 1";
@@ -96,12 +96,12 @@ class catalogo
         }
         return ['categorias' => $this->categoriasConConteo(), 'tiendas' => $this->tarjetasTienda($condicion, $parametros)];
     }
-        }
+
     private function escaparLike($texto)
     {
         return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $texto);
     }
-    
+
     /* Filtros del catálogo: texto (cada palabra en nombre o descripción), categoría, rango de precio,
        solo ofertas, solo disponibles, orden y página. Todo llega de la URL, así que se normaliza. */
     public function listarProductos($filtro, $idTienda = null)
@@ -170,7 +170,8 @@ class catalogo
 
         return ['productos' => $consulta->fetchAll(), 'total' => $total, 'pagina' => $pagina, 'totalPaginas' => $totalPaginas, 'orden' => $orden];
     }
-     /* Vista pública de una tienda: datos, avisos, calificación, cupón vigente más generoso y sus productos filtrados. */
+
+    /* Vista pública de una tienda: datos, avisos, calificación, cupón vigente más generoso y sus productos filtrados. */
     public function tienda($idTienda, $filtro)
     {
         $consulta = $this->conexion->prepare("SELECT t.Id_Tienda, t.Id_Usuario, t.Nombre_Tienda, t.Logo, t.Paleta_Colores, t.Direccion, t.Horario,
@@ -206,3 +207,93 @@ class catalogo
 
         return ['tienda' => $tienda, 'listado' => $this->listarProductos($filtro, $idTienda)];
     }
+
+    /* Página de un producto: galería, variantes, reseñas paginadas, distribución de estrellas y relacionados. */
+    public function producto($idProducto, $paginaResenas, $idUsuario)
+    {
+        $consulta = $this->conexion->prepare("SELECT " . $this->columnasTarjeta() . ", p.Tallas_Disponibles, p.Fecha_Fin_Rebaja,
+                t.Id_Usuario AS Id_Vendedor, t.Direccion, c.Nombre_Categoria, t.Estado AS Estado_Tienda, p.Activo
+            FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda JOIN Categorias c ON c.Id_Categoria = t.Id_Categoria
+            WHERE p.Id_Producto = ?");
+        $consulta->execute([$idProducto]);
+        $producto = $consulta->fetch();
+        if (!$producto || !$producto['Activo'] || $producto['Estado_Tienda'] !== 'Activa') {
+            throw new Exception("El producto no existe o ya no está disponible.", 404);
+        }
+
+        $galeria = [];
+        if ($producto['Imagen']) {
+            $galeria[] = ['imagen' => $producto['Imagen'], 'color' => null];
+        }
+        $consulta = $this->conexion->prepare("SELECT Imagen FROM ProductoImagenes WHERE Id_Producto = ? ORDER BY Orden");
+        $consulta->execute([$idProducto]);
+        foreach ($consulta->fetchAll() as $imagen) {
+            $galeria[] = ['imagen' => $imagen['Imagen'], 'color' => null];
+        }
+
+        $consulta = $this->conexion->prepare("SELECT Id_ColorProducto, Nombre_Color, Color_Hex, Imagen FROM ColoresProducto WHERE Id_Producto = ? ORDER BY Id_ColorProducto");
+        $consulta->execute([$idProducto]);
+        $colores = $producto['Tiene_Variantes'] ? $consulta->fetchAll() : [];
+        foreach ($colores as $color) {
+            if ($color['Imagen']) {
+                $galeria[] = ['imagen' => $color['Imagen'], 'color' => $color['Nombre_Color']];
+            }
+        }
+        $producto['galeria'] = $galeria;
+        $producto['colores'] = $colores;
+        $producto['tallas'] = $producto['Tiene_Variantes'] && $producto['Tallas_Disponibles']
+            ? array_values(array_filter(array_map('trim', explode(',', $producto['Tallas_Disponibles'])))) : [];
+
+        // Reseñas: 5 por página, con el nombre del cliente abreviado ("Ana P.").
+        $porPagina = 5;
+        $totalPaginas = max(1, (int)ceil($producto['Total_Resenas'] / $porPagina));
+        $pagina = min(max(1, $paginaResenas), $totalPaginas);
+        $consulta = $this->conexion->prepare("SELECT c.Id_Usuario, c.Puntuacion, c.Comentario, c.Fecha, u.Nombre, u.Apellido
+            FROM CalificacionesProducto c JOIN Usuarios u ON u.Id_Usuario = c.Id_Usuario
+            WHERE c.Id_Producto = ? ORDER BY c.Fecha DESC LIMIT $porPagina OFFSET " . (($pagina - 1) * $porPagina));
+        $consulta->execute([$idProducto]);
+        $resenas = [];
+        foreach ($consulta->fetchAll() as $r) {
+            $resenas[] = ['nombre' => nombreVisible($r['Nombre'], $r['Apellido']), 'puntuacion' => (int)$r['Puntuacion'],
+                'comentario' => $r['Comentario'], 'fecha' => $r['Fecha'], 'esMia' => (int)$r['Id_Usuario'] === (int)$idUsuario];
+        }
+        $consulta = $this->conexion->prepare("SELECT Puntuacion, COUNT(*) AS N FROM CalificacionesProducto WHERE Id_Producto = ? GROUP BY Puntuacion");
+        $consulta->execute([$idProducto]);
+        $distribucion = [0, 0, 0, 0, 0];
+        foreach ($consulta->fetchAll() as $fila) {
+            if ($fila['Puntuacion'] >= 1 && $fila['Puntuacion'] <= 5) {
+                $distribucion[$fila['Puntuacion'] - 1] = (int)$fila['N'];
+            }
+        }
+        $producto['resenas'] = ['items' => $resenas, 'pagina' => $pagina, 'totalPaginas' => $totalPaginas, 'distribucion' => $distribucion];
+
+        // Solo opina quien ya recibió el producto (venta finalizada que lo incluye).
+        $producto['miResena'] = null;
+        $producto['puedeResenar'] = false;
+        if ($this->idCliente) {
+            $consulta = $this->conexion->prepare("SELECT Puntuacion, Comentario FROM CalificacionesProducto WHERE Id_Producto = ? AND Id_Usuario = ?");
+            $consulta->execute([$idProducto, $this->idCliente]);
+            $producto['miResena'] = $consulta->fetch() ?: null;
+            $producto['puedeResenar'] = self::haComprado($this->conexion, $this->idCliente, $idProducto);
+        }
+
+        $consulta = $this->conexion->prepare("SELECT " . $this->columnasTarjeta() . " FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda
+            WHERE p.Id_Tienda = ? AND p.Id_Producto <> ? AND p.Activo = 1 ORDER BY p.Id_Producto DESC LIMIT 4");
+        $consulta->execute([$producto['Id_Tienda'], $idProducto]);
+        $producto['relacionados'] = $consulta->fetchAll();
+
+        return $producto;
+    }
+
+    public static function haComprado($conexion, $idUsuario, $idProducto)
+    {
+        $consulta = $conexion->prepare("SELECT EXISTS(
+            SELECT 1 FROM HistorialVentas v
+            JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda
+            JOIN Facturas f ON f.Id_Factura = ft.Id_FacturaUniversal
+            JOIN DetallesCarrito d ON d.Id_Carrito = f.Id_Carrito
+            WHERE v.Id_Usuario = ? AND v.Estado = 'Finalizado' AND d.Id_Producto = ?)");
+        $consulta->execute([$idUsuario, $idProducto]);
+        return (bool)$consulta->fetchColumn();
+    }
+}

@@ -96,3 +96,8 @@ class catalogo
         }
         return ['categorias' => $this->categoriasConConteo(), 'tiendas' => $this->tarjetasTienda($condicion, $parametros)];
     }
+        }
+    private function escaparLike($texto)
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $texto);
+    }

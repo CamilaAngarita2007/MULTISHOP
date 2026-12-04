@@ -22,6 +22,7 @@ try {
             $vendedor->editarTienda(leerDatos(), $_FILES);
             responder(200, true, "Tienda actualizada.");
 
+
                     case 'productos':
             responder(200, true, '', $vendedor->productos());
 
@@ -63,6 +64,7 @@ try {
 
         case 'calificaciones':
             responder(200, true, '', $vendedor->calificaciones());
+<<<<<<< HEAD
 
         case 'ventas':
             responder(200, true, '', $vendedor->ventas());
@@ -76,3 +78,5 @@ try {
             exigirPost();
             $datos = leerDatos();
             responder(200, true, $vendedor->cancelarVenta(entero($datos, 'idVenta'), texto($datos, 'motivo', 300)));
+=======
+>>>>>>> c6731e3daa64834ead433f7d93cb129798df638d

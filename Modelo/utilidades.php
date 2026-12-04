@@ -222,3 +222,49 @@ function nombreVisible($nombre, $apellido)
     $apellido = trim((string)$apellido);
     return $apellido === '' ? $nombre : $nombre . ' ' . mb_strtoupper(mb_substr($apellido, 0, 1)) . '.';
 }
+
+
+/* ---------------------------- Archivos ---------------------------- */
+
+/* Guarda un archivo subido en Assets/uploads/<carpeta> (público) o privado/<carpeta> (documentos y comprobantes).
+   Valida tamaño y tipo real del contenido; devuelve la ruta relativa a la raíz del proyecto. */
+function guardarArchivo($archivo, $carpeta, $permitirPdf = false, $privado = false)
+{
+    if (!$archivo || ($archivo['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($archivo['error'] !== UPLOAD_ERR_OK) {
+        throw new Exception("No se pudo subir el archivo.", 400);
+    }
+    if ($archivo['size'] > 5 * 1024 * 1024) {
+        throw new Exception("El archivo no puede pesar más de 5 MB.", 400);
+    }
+    $tipos = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'];
+    if ($permitirPdf) {
+        $tipos['application/pdf'] = 'pdf';
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($archivo['tmp_name']);
+    if (!isset($tipos[$mime])) {
+        throw new Exception($permitirPdf ? "Solo se permiten imágenes (JPG, PNG, WEBP) o PDF." : "Solo se permiten imágenes JPG, PNG, WEBP o GIF.", 400);
+    }
+    $base = $privado ? "privado/$carpeta" : "Assets/uploads/$carpeta";
+    $directorio = __DIR__ . '/../' . $base;
+    if (!is_dir($directorio)) {
+        mkdir($directorio, 0775, true);
+    }
+    $nombre = bin2hex(random_bytes(16)) . '.' . $tipos[$mime];
+    if (!move_uploaded_file($archivo['tmp_name'], "$directorio/$nombre")) {
+        throw new Exception("No se pudo guardar el archivo.", 500);
+    }
+    return "$base/$nombre";
+}
+
+function eliminarArchivo($ruta)
+{
+    if ($ruta && (str_starts_with($ruta, 'Assets/uploads/') || str_starts_with($ruta, 'privado/'))) {
+        $completa = __DIR__ . '/../' . $ruta;
+        if (is_file($completa)) {
+            unlink($completa);
+        }
+    }
+}

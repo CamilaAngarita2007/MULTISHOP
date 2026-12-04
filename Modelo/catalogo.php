@@ -51,3 +51,122 @@ class catalogo
         $consulta->execute($parametros);
         return $consulta->fetchAll();
     }
+    
+    public function inicio()
+    {
+        $activos = "FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda WHERE p.Activo = 1 AND t.Estado = 'Activa'";
+        $ofertas = $this->conexion->query("SELECT " . $this->columnasTarjeta() . " $activos AND p.Stock > 0 AND " . SQL_REBAJA_VIGENTE .
+            " ORDER BY p.Id_Producto DESC LIMIT 4")->fetchAll();
+        $nuevos = $this->conexion->query("SELECT " . $this->columnasTarjeta() . " $activos AND p.Stock > 0 AND p.Imagen IS NOT NULL
+            ORDER BY p.Id_Producto DESC LIMIT 8")->fetchAll();
+
+        // Carrito de ejemplo del encabezado: un producto real de tres tiendas distintas.
+        $ejemplo = [];
+        foreach ($nuevos as $p) {
+            if (!isset($ejemplo[$p['Id_Tienda']]) && count($ejemplo) < 3) {
+                $ejemplo[$p['Id_Tienda']] = $p;
+            }
+        }
+
+        return [
+            'categorias' => $this->categoriasConConteo(),
+            'tiendas' => $this->tarjetasTienda("EXISTS(SELECT 1 FROM Productos p WHERE p.Id_Tienda = t.Id_Tienda AND p.Activo = 1)", [], 8),
+            'anuncios' => $this->conexion->query("SELECT a.Id_Anuncio, a.Imagen, a.Titulo, a.Id_Tienda FROM Anuncios a
+                LEFT JOIN Tiendas t ON t.Id_Tienda = a.Id_Tienda WHERE a.Activo = 1 ORDER BY a.Orden")->fetchAll(),
+            'totalTiendas' => (int)$this->conexion->query("SELECT COUNT(*) FROM Tiendas WHERE Estado = 'Activa'")->fetchColumn(),
+            'totalProductos' => (int)$this->conexion->query("SELECT COUNT(*) $activos")->fetchColumn(),
+            'ofertas' => $ofertas,
+            'nuevos' => $nuevos,
+            'carritoEjemplo' => array_values($ejemplo)
+        ];
+    }
+    
+     /* Página "Tiendas": todas, por categoría o por nombre (sin distinguir mayúsculas ni tildes, por la colación de MySQL). */
+    public function tiendas($idCategoria, $texto)
+    {
+        $condicion = "1 = 1";
+        $parametros = [];
+        if ($idCategoria) {
+            $condicion .= " AND t.Id_Categoria = ?";
+            $parametros[] = $idCategoria;
+        }
+        if ($texto !== '') {
+            $condicion .= " AND t.Nombre_Tienda LIKE ?";
+            $parametros[] = '%' . $this->escaparLike($texto) . '%';
+        }
+        return ['categorias' => $this->categoriasConConteo(), 'tiendas' => $this->tarjetasTienda($condicion, $parametros)];
+    }
+        }
+    private function escaparLike($texto)
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $texto);
+    }
+    
+    /* Filtros del catálogo: texto (cada palabra en nombre o descripción), categoría, rango de precio,
+       solo ofertas, solo disponibles, orden y página. Todo llega de la URL, así que se normaliza. */
+    public function listarProductos($filtro, $idTienda = null)
+    {
+        $condicion = "p.Activo = 1 AND t.Estado = 'Activa'";
+        $parametros = [];
+        if ($idTienda) {
+            $condicion .= " AND p.Id_Tienda = ?";
+            $parametros[] = $idTienda;
+        }
+
+        $texto = mb_substr(trim((string)($filtro['q'] ?? '')), 0, 60);
+        $palabras = array_slice(array_filter(explode(' ', $texto)), 0, 5);
+        foreach ($palabras as $palabra) {
+            $condicion .= " AND (p.Nombre_Producto LIKE ? OR p.Descripcion LIKE ?)";
+            $patron = '%' . $this->escaparLike($palabra) . '%';
+            array_push($parametros, $patron, $patron);
+        }
+
+        $idCategoria = (int)($filtro['categoria'] ?? 0);
+        if ($idCategoria && !$idTienda) {
+            $condicion .= " AND t.Id_Categoria = ?";
+            $parametros[] = $idCategoria;
+        }
+
+        $minimo = isset($filtro['min']) && is_numeric($filtro['min']) && $filtro['min'] >= 0 ? (float)$filtro['min'] : null;
+        $maximo = isset($filtro['max']) && is_numeric($filtro['max']) && $filtro['max'] >= 0 ? (float)$filtro['max'] : null;
+        if ($minimo !== null && $maximo !== null && $minimo > $maximo) {
+            [$minimo, $maximo] = [$maximo, $minimo];
+        }
+        if ($minimo !== null) {
+            $condicion .= " AND " . SQL_PRECIO_VIGENTE . " >= ?";
+            $parametros[] = $minimo;
+        }
+        if ($maximo !== null) {
+            $condicion .= " AND " . SQL_PRECIO_VIGENTE . " <= ?";
+            $parametros[] = $maximo;
+        }
+        if (!empty($filtro['oferta'])) {
+            $condicion .= " AND " . SQL_REBAJA_VIGENTE;
+        }
+        if (!empty($filtro['disponibles'])) {
+            $condicion .= " AND p.Stock > 0";
+        }
+
+        $orden = in_array($filtro['orden'] ?? '', self::ORDENES, true) ? $filtro['orden'] : 'novedad';
+        $ordenSql = [
+            'novedad' => "p.Id_Producto DESC",
+            'precio_asc' => "Precio_Vigente ASC, p.Id_Producto",
+            'precio_desc' => "Precio_Vigente DESC, p.Id_Producto",
+            'calificacion' => "COALESCE(Promedio, 0) DESC, Total_Resenas DESC, p.Id_Producto",
+            'nombre' => "p.Nombre_Producto, p.Id_Producto"
+        ][$orden];
+
+        $desde = "FROM Productos p JOIN Tiendas t ON t.Id_Tienda = p.Id_Tienda WHERE $condicion";
+        $consulta = $this->conexion->prepare("SELECT COUNT(*) $desde");
+        $consulta->execute($parametros);
+        $total = (int)$consulta->fetchColumn();
+
+        $totalPaginas = max(1, (int)ceil($total / self::TAMANO_PAGINA));
+        $pagina = min(max(1, (int)($filtro['pagina'] ?? 1)), $totalPaginas);
+        $salto = ($pagina - 1) * self::TAMANO_PAGINA;
+
+        $consulta = $this->conexion->prepare("SELECT " . $this->columnasTarjeta() . " $desde ORDER BY $ordenSql LIMIT " . self::TAMANO_PAGINA . " OFFSET $salto");
+        $consulta->execute($parametros);
+
+        return ['productos' => $consulta->fetchAll(), 'total' => $total, 'pagina' => $pagina, 'totalPaginas' => $totalPaginas, 'orden' => $orden];
+    }

@@ -11,3 +11,6 @@ try {
     switch ($accion) {
         case 'inicio':
             responder(200, true, '', $catalogo->inicio());
+
+        case 'tiendas':
+            responder(200, true, '', $catalogo->tiendas((int)($_GET['categoria'] ?? 0), mb_substr(trim($_GET['q'] ?? ''), 0, 60)));

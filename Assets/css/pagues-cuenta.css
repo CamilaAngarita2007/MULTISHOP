@@ -167,3 +167,27 @@ html:not(.js) .ms-item-qty .ms-qty-ok { display: inline-flex; }
 .ms-comprobante { margin-top: var(--s-3); font-size: .8125rem; color: var(--text-3); }
 .ms-comprobante img { display: block; max-width: 180px; max-height: 180px; margin-top: .35rem; border-radius: var(--r-md); border: 1px solid var(--line); }
 .ms-confirmar { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+
+/* ---------- PQRS ---------- */
+.ms-lista { display: grid; gap: var(--s-3); list-style: none; margin: 0; padding: 0; }
+.ms-pqrs { padding: var(--s-4) var(--s-5); }
+.ms-pqrs-cab { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); }
+.ms-pqrs-cab .badge:last-child { margin-left: auto; }
+.ms-pqrs p.texto { margin: 0 0 var(--s-3); overflow-wrap: anywhere; white-space: pre-line; }
+.ms-pqrs .meta { display: flex; flex-wrap: wrap; gap: .25rem var(--s-4); font-size: .8125rem; color: var(--text-3); }
+.ms-pqrs .meta i { margin-right: .3rem; }
+.ms-respuesta { display: flex; gap: var(--s-3); margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-respuesta > i { flex: none; margin-top: .15rem; }
+.ms-respuesta p { margin: 0; overflow-wrap: anywhere; }
+.ms-respuesta b { display: block; margin-bottom: .1rem; }
+.ms-formulario { padding: var(--s-5); }
+.ms-formulario > h1 { font-size: var(--step-3); }
+.ms-formulario .lead-sub { margin: 0 0 var(--s-5); color: var(--text-2); }
+
+/* Calificación con estrellas (radios): se ilumina hasta la elegida */
+.ms-puntaje { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: .15rem; }
+.ms-puntaje input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ms-puntaje label { width: 48px; height: 48px; display: grid; place-items: center; font-size: 1.9rem; color: var(--line-strong); cursor: pointer; transition: color var(--t-fast), transform var(--t-fast); }
+.ms-puntaje label:hover, .ms-puntaje label:hover ~ label, .ms-puntaje input:checked ~ label { color: var(--star); }
+.ms-puntaje label:hover { transform: scale(1.1); }
+.ms-puntaje input:focus-visible + label { outline: var(--focus); outline-offset: 2px; border-radius: var(--r-md); }

@@ -76,3 +76,24 @@ function pintarTienda(t, sesion) {
     contenedor.hidden = !info.length;
     contenedor.innerHTML = info.join("");
 }
+
+function prepararCalificacion(t) {
+    const formulario = document.getElementById("formCalificar");
+    const mensaje = document.getElementById("mensajeCalificar");
+    if (t.miCalificacion) {
+        formulario.querySelector(`input[name=puntuacion][value="${t.miCalificacion.Puntuacion}"]`).checked = true;
+        formulario.comentario.value = t.miCalificacion.Comentario || "";
+        document.getElementById("eliminarCalificacion").hidden = false;
+    }
+    formulario.addEventListener("submit", async e => {
+        e.preventDefault();
+        const datos = Object.fromEntries(new FormData(formulario).entries());
+        datos.idTienda = t.Id_Tienda;
+        const resultado = await api("apiCliente.php?accion=calificarTienda", datos);
+        mostrarMensaje(mensaje, resultado.message, resultado.ok ? "" : "error");
+        if (resultado.ok) setTimeout(() => location.reload(), 800);
+    });
+    document.getElementById("eliminarCalificacion").addEventListener("click", async () => {
+        if (avisarResultado(await api("apiCliente.php?accion=eliminarCalificacion", { idTienda: t.Id_Tienda }))) setTimeout(() => location.reload(), 600);
+    });
+}

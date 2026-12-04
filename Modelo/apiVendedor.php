@@ -63,3 +63,16 @@ try {
 
         case 'calificaciones':
             responder(200, true, '', $vendedor->calificaciones());
+
+        case 'ventas':
+            responder(200, true, '', $vendedor->ventas());
+
+        case 'estadoEnvio':
+            exigirPost();
+            $datos = leerDatos();
+            responder(200, true, $vendedor->cambiarEstadoEnvio(entero($datos, 'idVenta'), texto($datos, 'estado', 30)));
+
+        case 'cancelarVenta':
+            exigirPost();
+            $datos = leerDatos();
+            responder(200, true, $vendedor->cancelarVenta(entero($datos, 'idVenta'), texto($datos, 'motivo', 300)));

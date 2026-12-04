@@ -130,3 +130,67 @@ function fechaONula($datos, $campo)
 }
 
 /* ---------------------------- Sesión ---------------------------- */
+function usuarioSesion()
+{
+    return $_SESSION['usuario'] ?? null;
+}
+
+/* Exige sesión (y uno de los roles indicados). Revalida en la base cada petición: si el admin bloqueó la cuenta
+   o le cambió el rol, se nota de inmediato (equivale a ValidadorSesion del proyecto en C#). */
+function requerirRol(...$roles)
+{
+    $usuario = usuarioSesion();
+    if (!$usuario) {
+        throw new Exception("Debes iniciar sesión para continuar.", 401);
+    }
+    $consulta = conexionBD()->prepare("SELECT Rol, Estado_Cuenta, Fecha_Bloqueo_Fin FROM Usuarios WHERE Id_Usuario = ?");
+    $consulta->execute([$usuario['id']]);
+    $actual = $consulta->fetch();
+    $bloqueado = $actual && $actual['Estado_Cuenta'] === 'Bloqueado'
+        && (!$actual['Fecha_Bloqueo_Fin'] || strtotime($actual['Fecha_Bloqueo_Fin']) > time());
+    if (!$actual || $bloqueado) {
+        $_SESSION = [];
+        throw new Exception("Tu sesión terminó. Inicia sesión de nuevo.", 401);
+    }
+    if ($actual['Rol'] !== $usuario['rol']) {
+        $_SESSION['usuario']['rol'] = $actual['Rol'];
+        $usuario['rol'] = $actual['Rol'];
+    }
+    if ($roles && !in_array($usuario['rol'], $roles, true)) {
+        throw new Exception("No tienes permiso para esta acción.", 403);
+    }
+    return $usuario;
+}
+
+/* ---------------------------- Contraseñas ---------------------------- */
+
+/* Acepta las contraseñas nuevas (password_hash) y las heredadas del proyecto en C# (ASP.NET Identity V3:
+   PBKDF2 con HMAC-SHA256/512), así las cuentas que ya existían siguen entrando con su contraseña. */
+function verificarContrasena($plano, $hash)
+{
+    if (str_starts_with($hash, '$2y$') || str_starts_with($hash, '$argon')) {
+        return password_verify($plano, $hash);
+    }
+    $bytes = base64_decode($hash, true);
+    if ($bytes === false || strlen($bytes) < 13 || ord($bytes[0]) !== 0x01) {
+        return false;
+    }
+    $prf = unpack('N', substr($bytes, 1, 4))[1];
+    $iteraciones = unpack('N', substr($bytes, 5, 4))[1];
+    $largoSal = unpack('N', substr($bytes, 9, 4))[1];
+    $algoritmos = [0 => 'sha1', 1 => 'sha256', 2 => 'sha512'];
+    if (!isset($algoritmos[$prf]) || strlen($bytes) < 13 + $largoSal + 16) {
+        return false;
+    }
+    $sal = substr($bytes, 13, $largoSal);
+    $esperado = substr($bytes, 13 + $largoSal);
+    $calculado = hash_pbkdf2($algoritmos[$prf], $plano, $sal, $iteraciones, strlen($esperado), true);
+    return hash_equals($esperado, $calculado);
+}
+
+function validarContrasenaNueva($contrasena)
+{
+    if (strlen($contrasena) < 8 || !preg_match('/[A-Za-z]/', $contrasena) || !preg_match('/\d/', $contrasena)) {
+        throw new Exception("La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número.", 400);
+    }
+}

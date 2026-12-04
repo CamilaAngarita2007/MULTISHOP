@@ -407,3 +407,73 @@ class vendedor
             ".$texto Si ya habías pagado, contacta a la tienda o radica una PQRS.");
         return "Cancelaste la venta y notificamos al cliente.";
     }
+    
+  /* ---------- Panel de control ---------- */
+
+    public function panel($desde, $hasta)
+    {
+        $id = $this->idTienda();
+        $hoy = date('Y-m-d');
+        $fin = $hasta && $hasta <= $hoy ? $hasta : $hoy;
+        $inicio = $desde ?: date('Y-m-d', strtotime("$fin -29 days"));
+        if ($inicio > $fin) [$inicio, $fin] = [$fin, $inicio];
+        if ((strtotime($fin) - strtotime($inicio)) / 86400 + 1 > 366) $inicio = date('Y-m-d', strtotime("$fin -365 days"));
+        $rango = "v.Id_Tienda = ? AND v.Fecha >= ? AND v.Fecha < DATE_ADD(?, INTERVAL 1 DAY)";
+        $p = [$id, $inicio, $fin];
+        $uno = function ($sql, $parametros) {
+            $c = $this->conexio->prepare($sql);
+            $c->execute($paramentros);
+            return $c;
+        };
+
+        $totales = $uno("SELECT COALESCE(SUM(CASE WHEN v.Estado <> 'Cancelada' THEN v.Total END), 0) AS Ventas, SUM(v.Estado <> 'Cancelada') AS Pedidos,
+                SUM(v.Estado = 'Cancelada') AS Cancelados, COALESCE(SUM(CASE WHEN v.Estado = 'Finalizado' THEN v.Total END), 0) AS Cobrado
+            FROM HistorialVentas v WHERE $rango", $p)->fetch();
+
+        $porDiaBd = $uno("SELECT DATE(v.Fecha) AS Dia, SUM(v.Total) AS Total, COUNT(*) AS Pedidos FROM HistorialVentas v
+            WHERE $rango AND v.Estado <> 'Cancelada' GROUP BY DATE(v.Fecha)", $p)->fetchAll(PDO::FETCH_UNIQUE);
+        $porDia = [];
+        for ($d = $inicio; $d <= $fin; $d = date('Y-m-d', strtotime("$d +1 day"))) {
+            $porDia[] = ['fecha' => $d, 'etiqueta' => date('d/m', strtotime($d)), 'total' => (float)($porDiaBd[$d]['Total'] ?? 0), 'pedidos' => (int)($porDiaBd[$d]['Pedidos'] ?? 0)];
+        }
+
+        $top = $uno("SELECT p.Nombre_Producto AS nombre, SUM(d.Cantidad) AS unidades, SUM(d.Subtotal) AS ingresos
+            FROM HistorialVentas v JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda JOIN Facturas f ON f.Id_Factura = ft.Id_FacturaUniversal
+            JOIN DetallesCarrito d ON d.Id_Carrito = f.Id_Carrito JOIN Productos p ON p.Id_Producto = d.Id_Producto
+            WHERE $rango AND v.Estado <> 'Cancelada' AND p.Id_Tienda = ? GROUP BY p.Id_Producto ORDER BY unidades DESC, ingresos DESC LIMIT 5", array_merge($p, [$id]))->fetchAll();
+        $unidades = array_sum(array_column($top, 'unidades'));
+
+        $pedidos = (int)$totales['Pedidos'];
+        return [
+            'desde' => $inicio, 'hasta' => $fin,
+            'ventasTotales' => (float)$totales['Ventas'], 'pedidos' => $pedidos, 'cancelados' => (int)$totales['Cancelados'],
+            'cobrado' => (float)$totales['Cobrado'], 'ticketPromedio' => $pedidos ? round($totales['Ventas'] / $pedidos) : 0,
+            'unidadesTop' => (int)$unidades,
+            'porDia' => $porDia,
+            'topProductos' => $top,
+            'porEstado' => $uno("SELECT v.Estado AS nombre, COUNT(*) AS pedidos, SUM(v.Total) AS total FROM HistorialVentas v WHERE $rango GROUP BY v.Estado ORDER BY pedidos DESC", $p)->fetchAll(),
+            'porMetodo' => $uno("SELECT ft.Metodo_Pago AS nombre, COUNT(*) AS pedidos, SUM(v.Total) AS total FROM HistorialVentas v
+                JOIN FacturasPorTienda ft ON ft.Id_FacturaTienda = v.Id_FacturaTienda WHERE $rango AND v.Estado <> 'Cancelada' GROUP BY ft.Metodo_Pago ORDER BY total DESC", $p)->fetchAll(),
+            'valorInventario' => (float)$uno("SELECT COALESCE(SUM(Precio * Stock), 0) FROM Productos WHERE Id_Tienda = ? AND Activo = 1", [$id])->fetchColumn(),
+            'bajoStock' => $uno("SELECT Id_Producto, Nombre_Producto, Stock FROM Productos WHERE Id_Tienda = ? AND Activo = 1 AND Stock <= 5 ORDER BY Stock", [$id])->fetchAll(),
+            'clientesFrecuentes' => $uno("SELECT u.Nombre, u.Apellido, COUNT(*) AS compras, SUM(v.Total) AS total FROM HistorialVentas v JOIN Usuarios u ON u.Id_Usuario = v.Id_Usuario
+                WHERE v.Id_Tienda = ? AND v.Estado <> 'Cancelada' GROUP BY v.Id_Usuario ORDER BY compras DESC LIMIT 5", [$id])->fetchAll()
+        ];
+    }
+
+    /* ---------- Membresía (solo existe el primer mes gratis; el pago queda pendiente por decisión del equipo) ---------- */
+
+    public function membresias()
+    {
+        $consulta = $this->conexion->prepare("SELECT * FROM MembresiasVendedor WHERE Id_Tienda = ? ORDER BY Fecha_Inicio_Membresia DESC");
+        $consulta->execute([$this->idTienda()]);
+        return $consulta->fetchAll();
+    }
+
+    public function activarMesGratis()
+    {
+        if ($this->membresias()) throw new Exception("Ya usaste tu mes gratis o tienes una membresía activa.", 409);
+        $this->conexion->prepare("INSERT INTO MembresiasVendedor (Id_Tienda, Fecha_Inicio_Membresia, Fecha_Fin_Membresia, Estado, Valor_Pagado) VALUES (?, ?, ?, 'Activa', 0)")
+            ->execute([$this->idTienda(), ahora(), date('Y-m-d H:i:s', strtotime('+1 month'))]);
+    }
+}

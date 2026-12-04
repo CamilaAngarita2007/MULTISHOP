@@ -172,3 +172,9 @@ a.ms-stat:hover { border-color: var(--line-strong); box-shadow: var(--sh-2); col
 .pn-aviso-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4) var(--s-4); margin-top: auto; }
 .pn-aviso-pie form { margin: 0; }
 .pn-aviso-pie .meta { color: var(--text-3); font-size: .8125rem; }
+
+/* ---------- Calificaciones ---------- */
+.pn-promedio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding: var(--s-5); }
+.pn-promedio .nota { font: 750 var(--step-4)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pn-promedio .nota small { font: 500 var(--step-1) var(--font-body); color: var(--text-3); letter-spacing: 0; }
+.pn-promedio .ms-estrellas { font-size: 1.15rem; }

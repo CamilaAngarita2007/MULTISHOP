@@ -300,3 +300,92 @@ a.list-group-item-action:hover { background: var(--surface-2); border-color: var
 .ms-opcion input:checked + span { border-color: var(--accent-link); background: var(--accent-soft); color: var(--accent-soft-text); box-shadow: inset 0 0 0 1px var(--accent-link); }
 .ms-opcion input:focus-visible + span { outline: var(--focus); outline-offset: 2px; }
 .ms-color-punto { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); flex: none; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Línea de tiempo del pedido ---------- */
+.ms-linea-tiempo { display: flex; list-style: none; padding: 0; margin: 0; }
+.ms-linea-tiempo li { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; font-size: .8125rem; color: var(--text-3); }
+.ms-linea-tiempo li + li::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 3px; background: var(--line); z-index: 0; }
+.ms-linea-tiempo li.hecho + li.hecho::before, .ms-linea-tiempo li.hecho + li.actual::before { background: var(--accent); }
+.ms-linea-tiempo .punto { position: relative; z-index: 1; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface); border: 3px solid var(--line-strong); font-size: .9rem; }
+.ms-linea-tiempo li.hecho .punto { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.ms-linea-tiempo li.actual .etiqueta { color: var(--text); font-weight: 700; }
+.ms-linea-tiempo .fecha { min-height: 1.1em; }
+
+/* ---------- Tarjeta de cupón (chat y checkout) ---------- */
+.ms-cupon-tarjeta { border: 2px dashed currentColor; border-radius: var(--r-md); padding: .6rem .85rem; text-align: center; }
+.ms-cupon-codigo { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: .08em; }

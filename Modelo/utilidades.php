@@ -268,3 +268,92 @@ function eliminarArchivo($ruta)
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function flujoEnvio($tipoEntrega)
+{
+    return $tipoEntrega === ENTREGA_RETIRO
+        ? ['Recibido', 'Preparando', 'Listo para retirar', 'Entregado']
+        : ['Recibido', 'Empacando', 'Enviado', 'Entregado'];
+}
+
+/* Etapas a las que se puede pasar desde la actual: solo se avanza, nunca se retrocede. */
+function siguientesEnvio($tipoEntrega, $actual)
+{
+    $flujo = flujoEnvio($tipoEntrega);
+    $posicion = array_search($actual, $flujo, true);
+    return array_values(array_slice($flujo, $posicion === false ? 1 : $posicion + 1));
+}
+
+function avisoEnvio($estado, $tienda, $direccion, $esperaConfirmacion)
+{
+    switch ($estado) {
+        case 'Empacando':
+            return ["Tu pedido se está empacando", "$tienda está empacando tu pedido."];
+        case 'Preparando':
+            return ["Tu pedido se está preparando", "$tienda está preparando tu pedido."];
+        case 'Enviado':
+            return ["¡Tu pedido va en camino!", "$tienda ya envió tu pedido."];
+        case 'Listo para retirar':
+            return ["Tu pedido está listo para retirar", "Tu pedido en $tienda ya está listo para que lo retires" . ($direccion ? " en $direccion." : ".")];
+        case 'Entregado':
+            return ["Tu pedido fue marcado como entregado", "$tienda marcó tu pedido como entregado." .
+                ($esperaConfirmacion ? " Si ya lo recibiste, confírmalo en Mis pedidos para finalizar la compra." : "")];
+        default:
+            return ["Actualización de tu pedido", "$tienda actualizó el estado de tu pedido a \"$estado\"."];
+    }
+}

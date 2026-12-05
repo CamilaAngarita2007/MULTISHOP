@@ -64,7 +64,6 @@ try {
 
         case 'calificaciones':
             responder(200, true, '', $vendedor->calificaciones());
-<<<<<<< HEAD
 
         case 'ventas':
             responder(200, true, '', $vendedor->ventas());
@@ -78,5 +77,35 @@ try {
             exigirPost();
             $datos = leerDatos();
             responder(200, true, $vendedor->cancelarVenta(entero($datos, 'idVenta'), texto($datos, 'motivo', 300)));
-=======
->>>>>>> c6731e3daa64834ead433f7d93cb129798df638d
+
+
+
+
+
+
+
+
+
+
+
+        case 'cupones':
+            responder(200, true, '', ['cupones' => $cupones->listarDeTienda($vendedor->idTienda()),
+                'clientes' => $cupones->clientesDeTienda($vendedor->idTienda(), $usuario['id'])]);
+
+        case 'crearCupon':
+            exigirPost();
+            $codigo = $cupones->crear($vendedor->idTienda(), leerDatos());
+            responder(201, true, "Cupón $codigo creado. Ya puedes mandárselo a tus clientes.");
+
+        case 'alternarCupon':
+            exigirPost();
+            responder(200, true, $cupones->alternar(entero(leerDatos(), 'idCupon'), $vendedor->idTienda()));
+
+        case 'eliminarCupon':
+            exigirPost();
+            responder(200, true, $cupones->eliminar(entero(leerDatos(), 'idCupon'), $vendedor->idTienda()));
+
+        case 'enviarCupon':
+            exigirPost();
+            $datos = leerDatos();
+            responder(200, true, (new chat($usuario['id']))->enviarCupon(entero($datos, 'idCliente'), entero($datos, 'idCupon')));

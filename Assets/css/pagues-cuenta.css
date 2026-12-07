@@ -191,3 +191,150 @@ html:not(.js) .ms-item-qty .ms-qty-ok { display: inline-flex; }
 .ms-puntaje label:hover, .ms-puntaje label:hover ~ label, .ms-puntaje input:checked ~ label { color: var(--star); }
 .ms-puntaje label:hover { transform: scale(1.1); }
 .ms-puntaje input:focus-visible + label { outline: var(--focus); outline-offset: 2px; border-radius: var(--r-md); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Ingreso y registro (layout dividido) ---------- */
+.ms-auth-form { position: static; padding-top: var(--s-8); }
+.ms-auth-caja.ancha { max-width: 580px; }
+.ms-auth-caja h1 { letter-spacing: -0.03em; }
+.ms-auth-arriba { z-index: 3; }
+.ms-auth-inicio { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface); color: var(--text-2); font: 600 .875rem var(--font-body); text-decoration: none; transition: background-color var(--t-fast), color var(--t-fast); }
+.ms-auth-inicio:hover { background: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-auth-arriba .ms-icon-btn { width: 44px; height: 44px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text-2); }
+.ms-auth-arriba .ms-icon-btn:hover { background: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-auth-marca .ms-brand:hover { color: #fff; }
+.ms-auth-marca .pie { font-size: .8125rem; color: rgb(255 255 255 / .75); }
+.ms-auth-marca .pie a { color: inherit; }
+.ms-auth-caja .alert { margin-bottom: var(--s-4); }
+.ms-auth-caja .campo { margin-bottom: var(--s-4); }
+.ms-auth-caja .campo-cab { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+.ms-auth-caja .campo-cab a { font-size: .875rem; }
+.ms-auth-caja .btn-block, .ms-auth-caja .btn.w-100 { margin-top: var(--s-2); }
+.ms-clave { position: relative; }
+.ms-clave .form-control { padding-right: 3.2rem; }
+.ms-clave button { position: absolute; top: 50%; right: .2rem; transform: translateY(-50%); width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-3); font-size: 1.15rem; cursor: pointer; }
+.ms-clave button:hover { background: var(--surface-2); color: var(--text); }
+.ms-codigo { text-align: center; letter-spacing: .6rem; font: 700 1.75rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; text-indent: .6rem; }
+.ms-auth-ayuda { margin-top: var(--s-4); text-align: center; }
+.ms-auth-icono { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: var(--s-4); border-radius: 50%; background: var(--accent-soft); color: var(--accent-soft-text); font-size: 1.5rem; }
+@media (max-width: 899.98px) {
+  .ms-auth-form { padding-top: var(--s-6); }
+  .ms-auth-arriba { top: var(--s-5); }
+  .ms-auth-inicio span { display: none; }
+  .ms-auth-inicio { width: 44px; padding: 0; justify-content: center; }
+}
+
+/* ---------- Mi cuenta ---------- */
+.ms-perfil-lado { padding: var(--s-5); text-align: center; }
+.ms-perfil-foto { width: 112px; height: 112px; margin: 0 auto var(--s-3); border-radius: 50%; object-fit: cover; background: var(--surface-2); box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+.ms-perfil-lado h1 { margin: 0 0 .25rem; font-size: var(--step-2); overflow-wrap: anywhere; }
+.ms-perfil-lado .correo { margin: 0 0 var(--s-3); font-size: .875rem; color: var(--text-3); overflow-wrap: anywhere; }
+.ms-perfil-lado hr { margin: var(--s-4) 0; }
+.ms-perfil-lado p.ayuda { margin: 0 0 var(--s-3); font-size: .875rem; color: var(--text-2); }
+.ms-form-seccion { padding: var(--s-5); }
+.ms-form-seccion + .ms-form-seccion { margin-top: var(--s-4); }
+.ms-form-seccion > h2 { margin: 0 0 .25rem; font-size: var(--step-2); }
+.ms-form-seccion > .sub { margin: 0 0 var(--s-4); color: var(--text-2); font-size: .9375rem; }
+.ms-form-seccion .acciones { display: flex; justify-content: flex-end; margin-top: var(--s-2); }
+.ms-doc-grid { display: grid; gap: var(--s-4) var(--s-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 575.98px) { .ms-doc-grid { grid-template-columns: minmax(0, 1fr); } }
+.ms-pendiente { padding: var(--s-7) var(--s-5); }
+
+/* ---------- Estados de página (error, acceso denegado) ---------- */
+.ms-estado-pagina { max-width: 560px; margin: var(--s-8) auto; text-align: center; }
+.ms-estado-pagina > i { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-bottom: var(--s-4); border-radius: 50%; background: var(--accent-soft); color: var(--accent-soft-text); font-size: 2rem; }
+.ms-estado-pagina h1 { margin-bottom: var(--s-3); font-size: var(--step-4); }
+.ms-estado-pagina p { color: var(--text-2); }
+.ms-estado-pagina .acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin-top: var(--s-5); }
+.ms-estado-pagina code { overflow-wrap: anywhere; }
+
+/* ---------- Textos legales ---------- */
+.ms-legal-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: var(--s-7); align-items: start; padding-bottom: var(--s-6); }
+.ms-legal-indice { position: sticky; top: calc(var(--nav-h) + var(--s-4)); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.ms-legal-indice h2 { margin: 0 0 var(--s-2); font: 700 .9375rem var(--font-body); color: var(--text-2); }
+.ms-legal-indice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.ms-legal-indice a { display: block; padding: .4rem .6rem; border-radius: var(--r-sm); font-size: .875rem; color: var(--text-2); text-decoration: none; }
+.ms-legal-indice a:hover { background: var(--accent-soft); color: var(--accent-soft-text); }
+.ms-legal { max-width: 72ch; }
+.ms-legal > p:first-child { margin-top: 0; }
+.ms-legal h2 { margin: var(--s-7) 0 var(--s-3); font-size: var(--step-2); scroll-margin-top: calc(var(--nav-h) + var(--s-4)); }
+.ms-legal h2:first-child { margin-top: 0; }
+.ms-legal p, .ms-legal li { font-size: 1.0625rem; line-height: 1.7; color: var(--text); }
+.ms-legal p { margin: 0 0 var(--s-4); }
+.ms-legal ul { margin: 0 0 var(--s-4); padding-left: 1.25rem; }
+.ms-legal li { margin-bottom: .35rem; }
+@media (max-width: 991.98px) {
+  .ms-legal-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .ms-legal-indice { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-puntaje label:hover { transform: none; }
+}

@@ -495,15 +495,3 @@ INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`) VALUES
 ('20261016023920_ModeloF3', '8.0.30');
 
 SET FOREIGN_KEY_CHECKS = 1;
-
--- Cuentas demo para probar la solicitud de tienda y el panel de administración.
--- Las contraseñas de estas cuentas se guardan con hash bcrypt.
-INSERT INTO `Usuarios` (`Nombre`, `Apellido`, `Correo`, `Contraseña`, `Rol`, `Estado_Cuenta`, `Fecha_Registro`, `Tipo_Login`, `Correo_Verificado`)
-SELECT 'Cliente', 'Demo', 'cliente@demo.multishop.local', '$2y$10$5M5OLA.hoybo/ME/sJYYEegisglKmOLXTNxK6GqrbzuIw05AcVadG', 'Cliente', 'Activo', NOW(), 'Tradicional', 1
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `Usuarios` WHERE `Correo` = 'cliente@demo.multishop.local');
-
-INSERT INTO `Usuarios` (`Nombre`, `Apellido`, `Correo`, `Contraseña`, `Rol`, `Estado_Cuenta`, `Fecha_Registro`, `Tipo_Login`, `Correo_Verificado`)
-SELECT 'Admin', 'Demo', 'admin@demo.multishop.local', '$2y$10$UB0JZUh4dX3Iqr8V.XW89Ox33vP1FjH2mJrLRICmZViEcYs7lZEj.', 'Admin', 'Activo', NOW(), 'Tradicional', 1
-FROM DUAL
-WHERE NOT EXISTS (SELECT 1 FROM `Usuarios` WHERE `Correo` = 'admin@demo.multishop.local');

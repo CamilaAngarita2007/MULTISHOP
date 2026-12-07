@@ -84,3 +84,43 @@ try {
             }
             $cuenta->cambiarContrasena($usuario['id'], (string)($datos['actual'] ?? ''), (string)($datos['nueva'] ?? ''));
             responder(200, true, "Contraseña actualizada correctamente.");
+
+        case 'categorias':
+            responder(200, true, '', $cuenta->categorias());
+
+        case 'estadoSolicitud':
+            $usuario = requerirRol(ROL_CLIENTE);
+            responder(200, true, '', ['pendiente' => $cuenta->tieneSolicitudPendiente($usuario['id'])]);
+
+        case 'solicitarTienda':
+            exigirPost();
+            $usuario = requerirRol(ROL_CLIENTE);
+            if ($cuenta->tieneSolicitudPendiente($usuario['id'])) {
+                throw new Exception("Ya tienes una solicitud pendiente. Espera a que un administrador la revise.", 409);
+            }
+            $datos = leerDatos();
+            $nombre = texto($datos, 'nombreTienda', 150);
+            $idCategoria = entero($datos, 'idCategoria');
+            if ($nombre === '') {
+                throw new Exception("Escribe el nombre de tu tienda.", 400);
+            }
+            $categoriasValidas = array_column($cuenta->categorias(), 'Id_Categoria');
+            if (!in_array($idCategoria, array_map('intval', $categoriasValidas), true)) {
+                throw new Exception("Selecciona una categoría válida.", 400);
+            }
+            $documentos = [];
+            foreach (['CertificadoMatriculaMercantil', 'CertificadoEstablecimiento', 'NIT', 'ResolucionAutorizacionFacturacion', 'RIT', 'UsoDelSuelo'] as $clave) {
+                $ruta = guardarArchivo($_FILES[$clave] ?? null, 'documentos-tienda', true, true);
+                if ($ruta) {
+                    $documentos[$clave] = $ruta;
+                }
+            }
+            $cuenta->solicitarTienda($usuario['id'], $nombre, $idCategoria, $documentos);
+            responder(201, true, "Tu solicitud fue enviada. Un administrador la revisará pronto.");
+
+        default:
+            throw new Exception("Acción no válida", 400);
+    }
+} catch (Throwable $e) {
+    manejarError($e);
+}

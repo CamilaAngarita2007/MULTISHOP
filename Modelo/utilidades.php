@@ -130,6 +130,7 @@ function fechaONula($datos, $campo)
 }
 
 /* ---------------------------- Sesión ---------------------------- */
+
 function usuarioSesion()
 {
     return $_SESSION['usuario'] ?? null;
@@ -195,7 +196,6 @@ function validarContrasenaNueva($contrasena)
     }
 }
 
-
 /* ---------------------------- Precios ---------------------------- */
 
 function rebajaVigente($producto)
@@ -222,7 +222,6 @@ function nombreVisible($nombre, $apellido)
     $apellido = trim((string)$apellido);
     return $apellido === '' ? $nombre : $nombre . ' ' . mb_strtoupper(mb_substr($apellido, 0, 1)) . '.';
 }
-
 
 /* ---------------------------- Archivos ---------------------------- */
 
@@ -269,60 +268,61 @@ function eliminarArchivo($ruta)
     }
 }
 
+/* ---------------------------- Notificaciones y moderación ---------------------------- */
 
+/* Deja un aviso en la bandeja de mensajes del usuario destino (Canal "Pagina"). */
+function notificar($idOrigen, $idDestino, $asunto, $contenido)
+{
+    $sql = "INSERT INTO Mensajes (Id_UsuarioOrigen, Id_UsuarioDestino, Canal, Contenido, Fecha, Estado_Entrega, Leido)
+            VALUES (?, ?, 'Pagina', ?, ?, 'Enviado', 0)";
+    $separador = preg_match('/[.!?]$/u', $asunto) ? ' ' : '. ';
+    $texto = mb_substr($asunto === '' ? $contenido : $asunto . $separador . $contenido, 0, 1000);
+    conexionBD()->prepare($sql)->execute([$idOrigen, $idDestino, $texto, ahora()]);
+}
 
+function idAdministrador()
+{
+    $id = conexionBD()->query("SELECT Id_Usuario FROM Usuarios WHERE Rol = 'Admin' ORDER BY Id_Usuario LIMIT 1")->fetchColumn();
+    return $id ? (int)$id : null;
+}
 
+function contienePalabraProhibida($texto)
+{
+    foreach (PALABRAS_PROHIBIDAS as $palabra) {
+        if (preg_match('/(?<![\p{L}\p{N}])' . preg_quote($palabra, '/') . '(?![\p{L}\p{N}])/iu', $texto)) {
+            return true;
+        }
+    }
+    return false;
+}
 
+/* Suma una infracción (grosería en el chat o reporte recibido); a las 10 bloquea la cuenta 3 meses. */
+function registrarInfraccion($idUsuario)
+{
+    $pdo = conexionBD();
+    $consulta = $pdo->prepare("SELECT * FROM Usuarios WHERE Id_Usuario = ?");
+    $consulta->execute([$idUsuario]);
+    $usuario = $consulta->fetch();
+    if (!$usuario || $usuario['Rol'] === ROL_ADMIN || $usuario['Estado_Cuenta'] === 'Bloqueado') {
+        return;
+    }
+    $infracciones = (int)$usuario['Contador_Infracciones'] + 1;
+    if ($infracciones >= 10) {
+        $fin = date('Y-m-d H:i:s', strtotime('+3 months'));
+        $motivo = "Bloqueo automático: acumulaste 10 infracciones (groserías en el chat o reportes de otros usuarios).";
+        $pdo->prepare("UPDATE Usuarios SET Estado_Cuenta = 'Bloqueado', Fecha_Bloqueo_Fin = ?, Motivo_Bloqueo = ?, Contador_Infracciones = 0 WHERE Id_Usuario = ?")
+            ->execute([$fin, $motivo, $idUsuario]);
+        $admin = idAdministrador() ?? $idUsuario;
+        notificar($admin, $idUsuario, "Tu cuenta fue bloqueada automáticamente", "$motivo Estará bloqueada hasta el " . date('d/m/Y', strtotime($fin)) . ".");
+        if ($admin !== $idUsuario) {
+            notificar($admin, $admin, "Bloqueo automático aplicado", "El usuario {$usuario['Nombre']} {$usuario['Apellido']} ({$usuario['Correo']}) fue bloqueado por acumular 10 infracciones.");
+        }
+    } else {
+        $pdo->prepare("UPDATE Usuarios SET Contador_Infracciones = ? WHERE Id_Usuario = ?")->execute([$infracciones, $idUsuario]);
+    }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/* ---------------------------- Seguimiento del envío ---------------------------- */
 
 function flujoEnvio($tipoEntrega)
 {

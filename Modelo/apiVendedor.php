@@ -23,7 +23,7 @@ try {
             responder(200, true, "Tienda actualizada.");
 
 
-                    case 'productos':
+        case 'productos':
             responder(200, true, '', $vendedor->productos());
 
         case 'producto':
@@ -78,15 +78,16 @@ try {
             $datos = leerDatos();
             responder(200, true, $vendedor->cancelarVenta(entero($datos, 'idVenta'), texto($datos, 'motivo', 300)));
 
+        case 'panel':
+            responder(200, true, '', $vendedor->panel(fechaONula($_GET, 'desde'), fechaONula($_GET, 'hasta')));
 
+        case 'membresias':
+            responder(200, true, '', $vendedor->membresias());
 
-
-
-
-
-
-
-
+        case 'activarMembresia':
+            exigirPost();
+            $vendedor->activarMesGratis();
+            responder(200, true, "¡Tu primer mes gratis fue activado!");
 
         case 'cupones':
             responder(200, true, '', ['cupones' => $cupones->listarDeTienda($vendedor->idTienda()),
@@ -109,3 +110,10 @@ try {
             exigirPost();
             $datos = leerDatos();
             responder(200, true, (new chat($usuario['id']))->enviarCupon(entero($datos, 'idCliente'), entero($datos, 'idCupon')));
+
+        default:
+            throw new Exception("Acción no válida", 400);
+    }
+} catch (Throwable $e) {
+    manejarError($e);
+}

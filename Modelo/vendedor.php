@@ -421,8 +421,8 @@ class vendedor
         $rango = "v.Id_Tienda = ? AND v.Fecha >= ? AND v.Fecha < DATE_ADD(?, INTERVAL 1 DAY)";
         $p = [$id, $inicio, $fin];
         $uno = function ($sql, $parametros) {
-            $c = $this->conexio->prepare($sql);
-            $c->execute($paramentros);
+            $c = $this->conexion->prepare($sql);
+            $c->execute($parametros);
             return $c;
         };
 

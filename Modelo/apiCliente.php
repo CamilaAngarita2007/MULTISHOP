@@ -46,3 +46,10 @@ try {
             $datos = leerDatos();
             $cliente->crearPqrs(entero($datos, 'idTienda'), texto($datos, 'tipo', 20), texto($datos, 'descripcion', 1000));
             responder(201, true, "Tu PQRS fue enviada.");
+
+        default:
+            throw new Exception("Acción no válida", 400);
+    }
+} catch (Throwable $e) {
+    manejarError($e);
+}
